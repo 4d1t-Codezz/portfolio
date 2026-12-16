@@ -1,0 +1,45 @@
+// Everything the site says about each project lives here. Edit this file to change text, links or order.
+// shape: which dot cloud in data/ it uses (the ones with a shape get a full screen).
+// dots: says what the dots are. touch: the same for phones, where there is no cursor.
+// hide: true removes a project from the whole site.
+const GH = 'https://github.com/4d1t-Codezz/', WEB = 'https://4d1t-codezz.github.io/';
+export const projects = [
+  { id: 'iris', shape: 'iris', name: 'IRIS', year: '2026–27', type: 'Research', bg: '#16382F', fg: '#F3EFD9',
+    line: 'A speech device you use with your eyes',
+    text: 'For people with aphasia, who know what they want to say but can’t get the words out. IRIS listens to the conversation and suggests short replies. You look at the one you mean, and it says it out loud. It runs on a laptop and an ordinary webcam.',
+    dots: 'An iris. Move your cursor and it looks at you.', touch: 'An iris, looking around.', facts: ['Python', 'Webcam eye tracking', 'Science fair 2026–27, in progress'], links: [], pics: [] },
+  { id: 'opto-haptic', shape: 'opto', name: 'Opto-Haptic AI', year: '2026', type: 'Research', bg: '#E2592B', fg: '#1E0B03',
+    line: 'A headset that lets blind people feel what’s ahead',
+    text: 'A depth camera finds the objects in front of you, and 24 small motors on your forehead buzz to show where each one is, how far away and what it is. Your ears stay free. Built with Stephen Liu and Siddhant Tandon, and shown at the Texas Science and Engineering Fair.',
+    dots: 'The 24 motors. Your cursor is the object, so the ones facing it buzz hardest.', touch: 'The 24 motors. The ones facing an object buzz hardest.', facts: ['Jetson Orin Nano', 'RealSense depth camera', '246 g'],
+    links: [['See the project', WEB + 'opto-haptic-ai/']], pics: ['The headset', 'The motor grid inside', 'Earlier versions at the fair'] },
+  { id: 'harvey', shape: 'flood', name: 'Harvey in 3D', year: '2026', type: 'Simulators', bg: '#0C2C4D', fg: '#EAF2F8',
+    line: 'Watch Hurricane Harvey flood Meyerland, then try to stop it',
+    text: 'Three days of the storm over one Houston neighborhood, on the real ground with the real rain. Dig ponds, build walls, and the flood is worked out again live on your graphics card.',
+    dots: 'Real ground heights around Brays Bayou. Each dot turns blue at the hour the replay floods it.', facts: ['WebGL water solver', '1.2 million grid squares', '43,430 buildings'],
+    links: [['Play it', WEB + 'harvey-3d/'], ['Code', GH + 'harvey-3d']], pics: ['The 610 Loop crossing, Sunday morning', 'Five ponds dug in the sandbox', 'How the water moves between squares'] },
+  { id: 'cave-swarm', shape: 'cave', name: 'Cave Swarm', year: '2026', type: 'Simulators', bg: '#0D0C0F', fg: '#EFEAF5',
+    line: 'Six drones map a cave none of them has seen',
+    text: 'No map, no light, and radio that rock can block. Each drone only knows what its own laser has hit and what a teammate in range has told it. They split up the cave, look for people, and get home before the battery runs out.',
+    dots: 'Laser hits from one simulated run, in the order they were found. One color per drone.', facts: ['Simulated lidar', 'Frontier exploration', 'In progress'], links: [], pics: ['The whole cave, partly mapped', 'Riding along with one drone'] },
+  { id: 'lights-out', shape: 'car', name: 'Lights Out', year: '2026', type: 'Simulators', bg: '#C4122B', fg: '#FFFFFF',
+    line: 'A Formula 1 sim that runs in your browser',
+    text: 'The 2026 cars on Yas Marina, Austin, Monza and Spa. Qualify, race up to 21 AI drivers, pit for tyres, or send friends a link and race them. Push too hard and it spins.',
+    dots: 'The car model from the sim. Drag to turn it.', touch: 'The car model from the sim.', facts: ['Three.js', 'Custom car physics', 'Online rooms for 8'],
+    links: [['Play it', WEB + 'lights-out/'], ['Code', GH + 'lights-out']], pics: ['Spa, the climb through Raidillon', 'A race start', 'A pit stop'] },
+  { id: 'race-replay', shape: 'race', name: 'Race Replay 3D', year: '2026', type: 'Simulators', bg: '#2B1C55', fg: '#F4EEFF',
+    line: 'The 2026 Abu Dhabi Grand Prix, from any seat',
+    text: 'All 58 laps and 22 cars, rebuilt from the race’s timing and position data. Sit in a grandstand, ride on board, or let the TV director cut between cameras while the sun sets on the real clock.',
+    dots: 'Yas Marina, with all 22 cars where they were in the opening laps. Shown at 4× speed.', facts: ['Three.js', 'OpenF1 data', 'Track measured from satellite photos'],
+    links: [['Watch it', WEB + 'race-replay-3d-web/'], ['Code', GH + 'race-replay-3d-web']], pics: ['Turn 5 at night', 'On board', 'The first lap at sunset'] },
+  { id: 'karting', shape: 'kart', name: 'Full Send Karting', year: '2026', type: 'Simulators', bg: '#FFC928', fg: '#16130A',
+    line: 'A kart sim with 81 real track layouts',
+    text: 'Race four kinds of kart at tracks in 64 US cities, or draw your own in the track editor and send it to a friend. There’s a world leaderboard, live races, and an AI level called Unbeatable.',
+    dots: 'All 81 layouts, with a kart lapping each one.', facts: ['Windows, Mac and browser', 'Track editor', 'Online races for 6'],
+    links: [['Play it', WEB + 'full-send-karting/'], ['Code', GH + 'full-send-karting']], pics: ['A race', 'The garage', 'The track editor'] },
+  { id: 'typofix', name: 'Typofix', year: '2026', type: 'Tools', line: 'Fixes typos as you type, in every app on Mac and Windows', links: [['Code', GH + 'typofix']] },
+  { id: 'tape', name: 'Tape-following car', year: '2026', type: 'Robotics', line: 'A self-driving QCar2 that follows yellow tape with its camera. Group project', links: [] },
+  { id: 'tree', name: 'Houston TREE Initiative', year: '2026', type: 'Websites', line: 'Website for a youth-led tree-equity nonprofit', links: [['Visit', WEB + 'tree-initiative/'], ['Code', GH + 'tree-initiative']] },
+  { id: 'awtybots', name: 'AwtyBots', year: '2026', type: 'Websites', line: 'Website redesign for FIRST Robotics Competition Team 5829', links: [['Code', GH + 'awtybots-site']] },
+].filter(p => !p.hide);
+export const github = 'https://github.com/4d1t-Codezz';

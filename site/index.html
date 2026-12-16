@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aditya Tandon: things I've built</title>
+<meta name="description" content="Simulators, assistive devices and tools by Aditya Tandon. 48,000 dots rearrange into each project, drawn from its own data.">
+<meta name="theme-color" content="#DDE3E6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%23C4122B'><circle cx='16' cy='5' r='3.4'/><circle cx='11.5' cy='15' r='3.4'/><circle cx='20.5' cy='15' r='3.4'/><circle cx='7' cy='26' r='3.4'/><circle cx='25' cy='26' r='3.4'/></g></svg>">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#all">Skip to the project list</a>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <a class="me" href="#top">Aditya Tandon</a>
+  <nav aria-label="Main"><a href="#all">All projects</a><a id="gh">GitHub</a></nav>
+</header>
+<main id="top">
+  <section class="hero" data-shape="name">
+    <h1>Aditya Tandon</h1>
+    <p>I build simulators, assistive devices and tools in Houston. Scroll down and these dots turn into each one, using its own data.</p>
+  </section>
+  <div id="stages"></div>
+  <section id="all" class="all" data-shape="index">
+    <div class="list">
+      <h2>All projects</h2>
+      <div class="filters" role="group" aria-label="Filter projects"></div>
+      <ul id="rows"></ul>
+      <footer>
+        <p>To reach me, or to see what I’m working on now, <a id="gh2">find me on GitHub</a>.</p>
+        <small>F1 car model by <a href="https://sketchfab.com/Tyler_Dave">Tyler_Dave</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shown as dots. Race positions from <a href="https://openf1.org">OpenF1</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</small>
+      </footer>
+    </div>
+  </section>
+</main>
+<nav id="strip" aria-label="Projects"></nav>
+<dialog id="box" aria-label="Picture"><img alt=""><div><p></p><button data-go="-1">Previous</button><button data-go="1">Next</button><button data-go="0">Close</button></div></dialog>
+</body>
+</html>
