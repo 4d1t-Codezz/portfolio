@@ -1,4 +1,4 @@
-import { projects, github } from './projects.js';
+import { projects, experience, github } from './projects.js';
 import { VS, FS } from './shaders.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, big = projects.filter(p => p.shape);
@@ -6,11 +6,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches, big = proj
 // ---------- Page content ----------
 $('#gh').href = $('#gh2').href = github;
 const links = p => p.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${t}: ${p.name}">${t}</a>`).join('');
-$('#stages').innerHTML = big.map(p => `<section class="stage" id="${p.id}" data-shape="${p.shape}" style="--bg:${p.bg};--fg:${p.fg}"><div class="copy"><h2>${p.name.replace(/\S+-\S+/, '<span>$&</span>')}</h2><p class="line">${p.line}</p><p class="text">${p.text}</p>
-<ul class="facts">${p.facts.map(f => `<li>${f}</li>`).join('')}</ul><div class="links">${links(p)}</div><div class="pics">${p.pics.map((c, i) => `<button data-pic="${p.shape}-${i + 1}" aria-label="Enlarge: ${c}"><img src="img/${p.shape}-${i + 1}-s.webp" alt="${c}" width="360" height="240" loading="lazy"></button>`).join('')}</div></div>
+const tag = p => p.isNew ? ' <span class="new">New</span>' : '';
+$('#stages').innerHTML = big.map(p => `<section class="stage" id="${p.id}" data-shape="${p.shape}" style="--bg:${p.bg};--fg:${p.fg}"><div class="copy"><h2>${p.name.replace(/\S+-\S+/, '<span>$&</span>')}</h2><p class="line">${p.line}${tag(p)}</p>${p.awards ? `<ul class="awards">${p.awards.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>` : ''}<p class="text">${p.text}</p>
+${p.role ? `<p class="role"><b>My part:</b> ${p.role}.</p>` : ''}<ul class="how">${(p.how || []).map(h => `<li>${h}</li>`).join('')}</ul><ul class="facts">${p.facts.map(f => `<li>${f}</li>`).join('')}</ul><div class="links">${links(p)}</div><div class="pics">${p.pics.map((c, i) => `<button data-pic="${p.shape}-${i + 1}" aria-label="Enlarge: ${c}"><img src="img/${p.shape}-${i + 1}-s.webp" alt="${c}" width="360" height="240" loading="lazy"></button>`).join('')}</div></div>
 <p class="dotnote">${matchMedia('(hover: none)').matches && p.touch || p.dots}</p></section>`).join('');
-$('#strip').innerHTML = big.map(p => `<a href="#${p.id}">${p.name}</a>`).join('');
-$('#rows').innerHTML = projects.map(p => `<li data-type="${p.type}" data-shape="${p.shape || ''}"><time>${p.year}</time><div><b>${p.shape ? `<a href="#${p.id}">${p.name}</a>` : p.name}</b><span>${p.line}</span></div><div class="go">${links(p)}</div></li>`).join('');
+$('#strip').innerHTML = big.map(p => `<a href="#${p.id}">${p.short || p.name}</a>`).join('');
+$('.minis').innerHTML = big.map(p => `<a href="#${p.id}"><span>${p.short || p.name}${tag(p)}</span></a>`).join('') + `<a class="rest" href="#every">And ${projects.length - big.length} more</a>`;
+$('#exp').innerHTML = experience.map(([y, n, t, u]) => `<li><time>${y}</time><div><b><a href="${u}">${n}</a></b><span>${t}</span></div></li>`).join('');
+$('#rows').innerHTML = projects.map(p => `<li data-type="${p.type}" data-shape="${p.shape || ''}"><time>${p.year}</time><div><b>${p.shape ? `<a href="#${p.id}">${p.name}</a>` : p.name}${tag(p)}</b><span>${p.line}</span></div><div class="go">${links(p)}</div></li>`).join('');
 $('.filters').innerHTML = ['All', ...new Set(projects.map(p => p.type))].map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join('');
 $('.filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('#rows li').forEach(l => l.hidden = b.textContent !== 'All' && l.dataset.type !== b.textContent); };
 
@@ -21,57 +24,100 @@ box.onclick = e => { const g = e.target.dataset?.go; if (g === '0' || e.target =
 box.onkeydown = e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); };
 
 // ---------- Which section are we in ----------
-const secs = $$('section[data-shape]'); let stops = [];
+const secs = $$('section[data-shape]'); let stops = [], spots = [];
 // Each section holds its shape from scroll position a to b. Between one's b and the next one's a, the dots travel.
-const layout = () => { const h = innerHeight, y = scrollY; stops = secs.map(s => { const r = s.getBoundingClientRect(), t = r.top + y; return { t, a: t - h * .12, b: Math.max(t + r.height - h * .88, t + h * .12) }; }); stops[0].a = -1e9; stops.at(-1).b = 1e9; };
+const layout = () => { const h = innerHeight, y = scrollY; stops = secs.map(s => { const r = s.getBoundingClientRect(), t = r.top + y; return { t, a: t - h * .12, b: Math.max(t + r.height - h * .88, t + h * .12) }; }); stops[0].a = -1e9; stops.at(-1).b = 1e9; spots = [...$$('.minis a:not(.rest)'), $('.hero h1')].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + y + r.height / 2, r.width, r.height]; }); };
 const where = () => { const y = scrollY; for (let i = 0; i < stops.length; i++) if (y <= stops[i].b) { if (y >= stops[i].a || !i) return [i, i, 0]; const p = stops[i - 1].b; return [i - 1, i, (y - p) / (stops[i].a - p)]; } const n = stops.length - 1; return [n, n, 0]; };
 
 // ---------- How each shape sits in view ----------
 // yaw/pitch in degrees, hw/hh half the width and height it needs, sway how far it rocks, dot relative dot size
 const S = {
-  name: { id: 0, yaw: 0, pitch: 0, hw: 1.06, hh: .46, sway: 5, dot: 1 }, iris: { id: 1, yaw: 0, pitch: 0, hw: 1.3, hh: 1, sway: 7, dot: 1 },
+  name: { id: 0, yaw: 0, pitch: 0, hw: 1, hh: 1, sway: 0, dot: .86 }, iris: { id: 1, yaw: 0, pitch: 0, hw: 1.3, hh: 1, sway: 7, dot: 1 },
   opto: { id: 2, yaw: 24, pitch: 12, hw: 1.3, hh: .9, sway: 12, dot: 1 }, flood: { id: 3, yaw: -14, pitch: 42, hw: 1.62, hh: 1.12, sway: 8, dot: 1.1 },
   cave: { id: 4, yaw: 20, pitch: 42, hw: 1.6, hh: 1, sway: 16, dot: .95 }, car: { id: 5, yaw: 38, pitch: 16, hw: 1.32, hh: .8, sway: 12, dot: .95 },
-  race: { id: 6, yaw: 12, pitch: 46, hw: 1.55, hh: .85, sway: 8, dot: 1 }, kart: { id: 7, yaw: -8, pitch: -10, hw: 1.24, hh: 1, sway: 5, dot: .9 } };
-const PAPER = { bg: '#DDE3E6', fg: '#12161A' }, look = { name: PAPER, index: PAPER }; big.forEach(p => look[p.shape] = p);
+  race: { id: 6, yaw: 12, pitch: 46, hw: 1.55, hh: .85, sway: 8, dot: 1 }, kart: { id: 7, yaw: -8, pitch: -10, hw: 1.24, hh: 1, sway: 5, dot: .9 },
+  rocket: { id: 8, yaw: 26, pitch: 11, hw: 1.32, hh: 1.5, sway: 9, dot: .95 }, globe: { id: 9, yaw: 0, pitch: 16, hw: 1.36, hh: 1.12, sway: 6, dot: 1 },
+  ftc: { id: 10, yaw: -52, pitch: 34, hw: 1.72, hh: 1.1, sway: 6, dot: 1 }, gold: { id: 11, yaw: -128, pitch: 17, hw: 1.72, hh: 1.16, sway: 12, dot: 1.12 } };
+const PAPER = { bg: '#141A2B', fg: '#F1EEE6' }, look = { name: PAPER, index: PAPER }; big.forEach(p => look[p.shape] = p);
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const small = () => innerWidth <= 760;
 const frameOf = (sec, sh, W, H, k) => { // where on screen a shape goes: centre x, y, scale, dot size
   const s = S[sh], phone = small(), asp = W / H; let cx = 0, cy = 0, w = .9, h = .7, vis = 1;
-  if (sec === 'name') { cy = phone ? .12 : .14; w = phone ? .9 : .94; h = phone ? .6 : .72; }
-  else if (sec === 'index') { if (phone) vis = 0; cx = .66; w = .29; }
-  else if (phone) { cy = .46 + 2 * Math.max(0, Math.min(scrollY, stops[k].b) - stops[k].t) / innerHeight; h = .4; } else { const l = (Math.min(56, Math.max(20, innerWidth * .034)) + 432) / innerWidth * 2 - .95; cx = (l + .98) / 2; w = (.98 - l) / 2; cy = .06; h = .74; } // beside the 27rem text column
+  if (sh === 'name') return { f: [0, 0, 1, s.dot * (phone ? .8 : 1) * (phone && sec === 'index' ? 0 : 1)], s }; // minis() places it
+  if (sec === 'index') { if (phone) vis = 0; cx = .66; w = .29; }
+  else if (phone) { cy = .46 + 2 * Math.max(0, Math.min(scrollY, stops[k].b) - stops[k].t) / innerHeight; h = .4; } else { const l = (Math.min(56, Math.max(20, innerWidth * .034)) + 432) / innerWidth * 2 - .95; cx = (l + .98) / 2; w = (.98 - l) / 2; cy = .1; h = .7; } // beside the 27rem text column
   const z = Math.min(w * asp / s.hw, h / s.hh); return { f: [cx, cy, z, s.dot * vis * Math.min(1.25, Math.max(.62, z * 1.15))], s };
 };
 const mat = (yaw, pitch) => { const a = yaw * Math.PI / 180, b = pitch * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return [ca, sa * sb, -sa * cb, 0, 0, cb, sb, 0, sa, -ca * sb, ca * cb, 0, 0, 0, 0, 1]; };
 
+// The opening screen's dots sit where the page puts its labels. In the project list they stack up on the right instead.
+const mini = new Float32Array(48), grow = new Float32Array(12).fill(1); let over = -1;
+$$('.minis a:not(.rest)').forEach((a, i) => { a.onpointerenter = a.onfocus = () => over = i; a.onpointerleave = a.onblur = () => over = -1; });
+const minis = (list, W, H, dt) => {
+  const cw = cv.clientWidth, ch = cv.clientHeight, n = big.length, set = (i, x, y, z, w) => mini.set([(x / cw * 2 - 1) * W / H, 1 - y / ch * 2, z / ch * 2, w], i * 4);
+  for (let i = 0; i < n; i++) { grow[i] += ((over === i ? 1.16 : 1) - grow[i]) * (1 - Math.exp(-dt * 9)); if (list) set(i, cw * (.715 + (i % 3) * .1), ch * (.34 + (i / 3 | 0) * .165), Math.min(cw * .042, ch * .08), 1); else { const [x, y, w, h] = spots[i]; set(i, x, y - scrollY - 13, Math.min(w * .42, (h - 30) * .62), grow[i]); } }
+  if (list) set(11, cw * .815, ch * .2, cw * .14, .66); else { const [x, y, w, h] = spots[n]; set(11, x, y - scrollY, Math.min(w / 2, h / (small() ? .778 : .2256)), small() ? 1 : 1.05); }
+};
+
+// ---------- Dragging dots ----------
+// The screen is split into patches joined to their places by springs. The pointer carries along whatever patches are under it now.
+const FW = 80, FH = 45, pos = new Float32Array(FW * FH * 2), vel = new Float32Array(FW * FH * 2); let stir = [], calm = true;
+const push = (x, y, dx, dy, grab) => { if (!still) { stir.push([x, y, dx, dy, grab]); calm = false; } };
+const settle = dt => {
+  if (calm) return false; const asp = cv.clientWidth / cv.clientHeight, n = Math.max(1, Math.ceil(dt / .012)), h = dt / n; let e = 0;
+  for (const [x, y, dx, dy, grab] of stir) {
+    const r = grab ? .30 : .17, pow = grab ? .95 : .42;
+    for (let j = 0, i = 0; j < FH; j++) for (let c = 0; c < FW; c++, i += 2) {
+      const X = ((c + .5) / FW * 2 - 1) * asp + pos[i] - x * asp, Y = (j + .5) / FH * 2 - 1 + pos[i + 1] - y, w = pow * Math.exp(-(X * X + Y * Y) / (r * r)); if (w < .002) continue;
+      pos[i] += dx * asp * w; pos[i + 1] += dy * w; vel[i] = vel[i] * (1 - w) + dx * asp * w * 6; vel[i + 1] = vel[i + 1] * (1 - w) + dy * w * 6;
+    }
+  }
+  stir = []; const K = ptr.drag ? 5 : 26, C = ptr.drag ? 6 : 5.4;
+  for (let q = 0; q < n; q++) for (let i = 0; i < pos.length; i++) { vel[i] += (-K * pos[i] - C * vel[i]) * h; pos[i] += vel[i] * h; }
+  for (let i = 0; i < pos.length; i++) e = Math.max(e, Math.abs(pos[i]), Math.abs(vel[i]) * .2);
+  if (e < .0006 && !ptr.drag) { pos.fill(0); vel.fill(0); calm = true; } return true;
+};
+
 // ---------- WebGL ----------
 const cv = $('#dots'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 let U, dead = !gl; const buf = {}, N = 48000, cars = {};
+const field = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, FW, FH, 0, gl.RG, gl.FLOAT, pos);
 function setup() {
   const pr = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h); }
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return false; }
   gl.useProgram(pr); U = new Proxy({}, { get: (o, k) => k in o ? o[k] : o[k] = gl.getUniformLocation(pr, k) });
-  gl.bindVertexArray(gl.createVertexArray()); for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i); gl.enable(gl.DEPTH_TEST); return true;
+  gl.bindVertexArray(gl.createVertexArray()); for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i); gl.enable(gl.DEPTH_TEST);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); field(); return true;
 }
 const get = async f => { const r = await fetch(`data/${f}.bin`); if (!r.ok) throw Error(f); return r.arrayBuffer(); };
-const load = n => { if (buf[n]) return; const o = buf[n] = {}; (async () => { const d = await get(n); if (n === 'race') cars.p = new Int16Array(await get('cars')); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); o.gl = b; })().catch(e => { console.error(e); setTimeout(() => delete buf[n], 4000); }); };
+const load = n => { if (buf[n]) return; const o = buf[n] = {}; (async () => { const d = await get(n === 'name' && small() ? 'name2' : n); if (n === 'race') cars.p = new Int16Array(await get('cars')); if (n === 'rocket') cars.f = new Float32Array(await get('flight')); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); o.gl = b; })().catch(e => { console.error(e); setTimeout(() => delete buf[n], 4000); }); };
 // 10 bytes per dot. Phones read every second dot.
 const bind = (n, i, skip) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[n].gl); gl.vertexAttribPointer(i, 3, gl.SHORT, false, 10 * skip, 0); gl.vertexAttribPointer(i + 1, 4, gl.UNSIGNED_BYTE, true, 10 * skip, 6); };
 
 // ---------- Pointer ----------
 const ptr = { x: 9, y: 9, gx: 0, gy: 0, yaw: 0, pitch: 0, drag: null, seen: 0 };
 addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return; ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; ptr.seen = performance.now();
-  if (ptr.drag) { ptr.yaw += (e.clientX - ptr.drag[0]) * .35; ptr.pitch = Math.max(-35, Math.min(35, ptr.pitch + (e.clientY - ptr.drag[1]) * .25)); ptr.drag = [e.clientX, e.clientY]; }
+  if (e.pointerType === 'touch') return; const x = e.clientX / cv.clientWidth * 2 - 1, y = 1 - e.clientY / cv.clientHeight * 2; if (ptr.x < 5) push(x, y, x - ptr.x, y - ptr.y, !!ptr.drag); ptr.x = x; ptr.y = y; ptr.seen = performance.now();
+  if (ptr.drag) { ptr.yaw += (e.clientX - ptr.drag[0]) * .05; ptr.drag = [e.clientX, e.clientY]; }
 });
-addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && e.target.closest?.('.stage') && !e.target.closest('.copy, a, button, .dotnote')) { ptr.drag = [e.clientX, e.clientY]; document.body.classList.add('dragging'); e.preventDefault(); } });
+let tch = null; addEventListener('touchstart', e => { const t = e.touches[0]; tch = [t.clientX, t.clientY]; }, { passive: true });
+addEventListener('touchmove', e => { const t = e.touches[0], w = cv.clientWidth, h = cv.clientHeight; if (tch) push(t.clientX / w * 2 - 1, 1 - t.clientY / h * 2, (t.clientX - tch[0]) / w * 2, -(t.clientY - tch[1]) / h * .8, true); tch = [t.clientX, t.clientY]; }, { passive: true });
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && e.target.closest?.('.stage, .hero') && !e.target.closest('.copy, a, button, .dotnote, .intro')) { ptr.drag = [e.clientX, e.clientY]; calm = false; document.body.classList.add('dragging'); e.preventDefault(); } });
 const drop = () => { ptr.drag = null; document.body.classList.remove('dragging'); }; for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, drop);
 
 // Pointing at a row in the list turns the dots into that project.
 const idx = { from: 'name', to: 'name', t: 1, want: 'name' };
 $$('#rows li').forEach(l => { const on = v => { $$('#rows li').forEach(x => x.classList.toggle('on', v && x === l)); idx.want = v && l.dataset.shape || 'name'; }; l.onpointerenter = e => e.pointerType !== 'touch' && on(true); l.onpointerleave = () => on(false); l.onfocusin = () => on(true); l.onfocusout = () => on(false); });
+
+// The autonomous route, as in the team's code (kept inside the walls): x and y in inches, heading in degrees, 1 to raise the lift there.
+const ROUTE = [[9, 111, 0, 0], [9, 130, -45, 1], [9, 131, -35, 0], [12, 135, -55, 1], [14, 135, 0, 0], [14, 135, -65, 1], [16, 135, 50, 0], [12, 135, -65, 1], [50, 90, -90, 0], [55, 80, 90, 0]];
+const legs = ROUTE.slice(1).map((b, i) => { const a = ROUTE[i], go = Math.max(.9, Math.hypot(b[0] - a[0], b[1] - a[1]) / 26); return { a, b, go, all: go + (b[3] ? 1.9 : .5) }; }), lap = legs.reduce((t, l) => t + l.all, 0) + 2;
+const drive = t => {
+  t %= lap; let l; for (l of legs) { if (t < l.all) break; if (l !== legs.at(-1)) t -= l.all; }
+  const u = Math.min(1, t / l.go), q = u * u * (3 - 2 * u), m = i => l.a[i] + (l.b[i] - l.a[i]) * q, h = t - l.go;
+  return [-(m(0) - 72) / 62, (m(1) - 72) / 62, m(2) * Math.PI / 180, l.b[3] && h > 0 ? Math.max(0, Math.sin(Math.min(1, h / 1.9) * Math.PI)) ** .6 : 0];
+};
 
 // ---------- Frame ----------
 let W = 0, H = 0, last = 0, cur = -1, slow = 0, bad = 0, scale = 1, held = 'name', live = ''; const t0 = performance.now(), aux = new Float32Array(96);
@@ -104,10 +150,17 @@ function frame(now) {
   aux.fill(0);
   if (uses('opto')) for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) { const dx = (k - 3.5) / 3.5 - ptr.gx * 1.05, dy = (1 - r) * .8 - ptr.gy; aux[(r * 8 + k) * 4] = Math.exp(-(dx * dx * 7 + dy * dy * 1.6)) * (still || Math.sin(time * 12.6) > -.35 ? 1 : .15); }
   else if (uses('race') && cars.p) { const f = time * 8 % 538, k = f | 0, u = f - k; for (let c = 0; c < 22; c++) for (let q = 0; q < 3; q++) { const a = cars.p[(k * 22 + c) * 3 + q], b = cars.p[((k + 1) * 22 + c) * 3 + q]; aux[c * 4 + q] = (a + (b - a) * u) / 16384; } }
+  if (uses('name')) minis((B === 'name' ? sb : sa) === 'index', W, H, dt);
+  if (uses('rocket') && cars.f) { // half speed, then a few seconds standing on the deck
+    const f = cars.f, n = f.length / 8 - 1, c = time % 13, u = still ? 60 : Math.min(n, c * 15), k = Math.min(n - 1, u | 0), w = u - k, v = q => f[k * 8 + q] + (f[k * 8 + 8 + q] - f[k * 8 + q]) * w, off = u >= n ? Math.max(0, 1 - (c - n / 15) * 3) : 1;
+    gl.uniform4f(U.uRk, v(0), v(1), v(2), 0); gl.uniform4f(U.uUp, v(3), v(4), v(5), v(6) * off); gl.uniform1f(U.uNow, u >= n ? 900 : 10 + 240 * u / n);
+  }
+  if (uses('ftc')) gl.uniform4fv(U.uBot, drive(still ? 3 : time));
+  if (settle(dt)) field();
   const cyc = still ? 1 : Math.min(1, time % 20 / 14), bk = still ? 9 : time % 4.7, blink = bk < .34 ? Math.sin(bk / .34 * Math.PI) ** 2 : 0, skip = small() || slow > 1 ? 2 : 1;
   bind(A, 0, skip); bind(B, 2, skip);
   gl.uniform1i(U.uA, S[A].id); gl.uniform1i(U.uB, S[B].id); gl.uniformMatrix4fv(U.uMA, false, pose(fa)); gl.uniformMatrix4fv(U.uMB, false, pose(fb)); gl.uniform4fv(U.uFA, fa.f); gl.uniform4fv(U.uFB, fb.f);
-  gl.uniform2f(U.uProj, 5 * H / W, 5); gl.uniform2f(U.uGaze, ptr.gx * .8, ptr.gy * .8); gl.uniform2f(U.uPtr, still ? 9 : ptr.x, ptr.y); gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uBlink, blink); gl.uniform1f(U.uCyc, cyc); gl.uniform4fv(U.uAux, aux); gl.uniform3fv(U.uBg, bg);
+  gl.uniform2f(U.uProj, 5 * H / W, 5); gl.uniform2f(U.uGaze, ptr.gx * .8, ptr.gy * .8); gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uBlink, blink); gl.uniform1f(U.uCyc, cyc); gl.uniform4fv(U.uAux, aux); gl.uniform4fv(U.uMini, mini); gl.uniform3fv(U.uBg, bg);
   gl.uniform1f(U.uDot, Math.min(H * .0046, W * .0062 + (small() ? W * .003 : 0)) * (skip > 1 && !small() ? 1.35 : 1)); gl.drawArrays(gl.POINTS, 0, N / skip);
   // If frames keep running long, draw at a lower resolution, then draw half the dots.
   if (time > 4 && dt > .03 && dt < .099) { if (++bad > 90 && slow < 2) { bad = 0; if (++slow === 1) { scale = .7; size(); } } } else bad = Math.max(0, bad - 1);
