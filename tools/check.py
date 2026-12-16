@@ -1,11 +1,11 @@
 """Clicks through the page like a visitor. python tools/check.py <out folder>"""
 import sys, time
 from playwright.sync_api import sync_playwright
-out = sys.argv[1]
+out = sys.argv[1]; URL = sys.argv[2] if len(sys.argv) > 2 else 'http://localhost:5195/'
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', headless=True, args=['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     def page(w, h, **k):
-        g = b.new_page(viewport={'width': w, 'height': h}, **k); g.on('console', lambda m: m.type in ('error', 'warning') and print(m.type, m.text[:300])); g.on('pageerror', lambda e: print('ERR', e)); g.on('response', lambda r: r.status >= 400 and print(r.status, r.url)); g.goto('http://localhost:5195/'); time.sleep(2); return g
+        g = b.new_page(viewport={'width': w, 'height': h}, **k); g.on('console', lambda m: m.type in ('error', 'warning') and print(m.type, m.text[:300])); g.on('pageerror', lambda e: print('ERR', e)); g.on('response', lambda r: r.status >= 400 and print(r.status, r.url)); g.goto(URL); time.sleep(2); return g
     go = lambda g, i: (g.evaluate("i=>document.getElementById(i).scrollIntoView({behavior:'instant'})", i), time.sleep(1.5))
     shot = lambda g, n: g.screenshot(path=f'{out}/c-{n}.jpg', type='jpeg', quality=80)
     g = page(1440, 860); g.mouse.move(520, 260, steps=5); time.sleep(.6); shot(g, 'name-hover')
