@@ -1,7 +1,7 @@
 """Turns each project's own data into a cloud of dots, for the page's dark background.
 Dot = int16 x,y,z (divide by 16384) + uint8 r,g,b,extra. `extra` means something different per shape, see site/shaders.js.
 Files are gzipped, one column after another (x low bytes, x high bytes, y low ... r, g, b, extra), because that packs twice as small.
-python tools/bake.py <folder with the inputs: fnt/Archivo.ttf, cave.bin, car.json, car.bin, rocket.json, world.json, stories.json, goldfire.glb> [shape names]
+python tools/bake.py <folder with the inputs: fnt/Archivo.ttf, cave.bin, car.json, car.bin, rocket.json, world.json, stories.json, goldfire.glb, city.json> [shape names]
 Remake `name` last: it is built from the other shapes."""
 import numpy as np, json, sys, io, gzip, colorsys
 from PIL import Image, ImageDraw, ImageFont
@@ -345,17 +345,54 @@ def show():
     n = 60000; p = np.stack([rg.uniform(-1.36, 1.36, n), rg.random(n)*.03, rg.uniform(-.95, .72, n)], 1); rr = np.hypot(p[:, 0], p[:, 2]); p = p[(rr > .9) & (rg.random(n) < np.clip((1.5-np.abs(p[:, 0]))/.5, 0, 1)) & (rg.random(n) < np.clip((.72-p[:, 2])/.4, 0, 1))][:12000]; sh = rg.random((len(p), 1)); add(p, hx('#35415F')*(1-sh)+hx('#5C6A90')*sh, 0); i = rg.permutation(len(p))[:700]; i = np.repeat(i, 5); add(p[i]+rg.normal(0, .0022, (len(i), 3))+[0, .02, 0], hx('#F4F6FF'), 10+(i*37) % 240)
     p = np.vstack(P); p[:, 1] -= .52; e = np.concatenate(E); print('dots', len(p)); save('show', p, np.vstack(C), e, 0, 13, N=len(p))
 
+def city():
+    """Night Shift's city from its public Hoverslam replay (tools/city.mjs writes city.json): one building per file, as tall as the file is long.
+    extra: below 250 is when that floor went up, or for a lit window when the work was saved. 255 is the ground, which is always there."""
+    d = json.load(open(T+'/city.json')); K = 1/132; P, C, E = [], [], []; when = lambda i: 3+np.asarray(i)/240*236
+    def add(p, c, e): P.append(p); C.append(np.tile(c, (len(p), 1)) if np.ndim(c) == 1 else c); E.append(np.full(len(p), e) if np.ndim(e) == 0 else e)
+    WALL = ['#56627F', '#8A6152', '#7C8396', '#7A7466', '#5F7C80', '#6E7890']; BAY = [4.6, 3.1, 3.3, 4.6, 3.6, 6.2]; FL = 3.6; saves = np.array(d['commits'])*240+2
+    for b in d['buildings']:
+        h = np.array(b['h']); H = h[-1]; st = int(b['style'])
+        first = lambda y: np.array([0 if (q := np.flatnonzero(h < v)).size == 0 else q[-1]+1 for v in np.linspace(0, H, 121)])[np.clip(y/max(H, .1)*120, 0, 120).astype(int)]   # the last time it was still lower than y
+        ts = b['tiers']+[[1e9, 0]]
+        for (y0, s), (y1, _) in zip(ts, ts[1:]):
+            y1 = min(y1, H)
+            if y1 <= y0: break
+            w, l = b['w']*s, b['d']*s; n = int((y1-y0)*(w+l)*2*2.0); side = rg.random(n) < w/(w+l); u = rg.random(n); y = y0+rg.random(n)*(y1-y0); sg = np.where(rg.random(n) < .5, 1, -1); L = np.where(side, w, l)
+            x = np.where(side, (u-.5)*w, sg*w/2); z = np.where(side, sg*l/2, (u-.5)*l); bay = BAY[st]; nb = np.maximum(1, np.floor(L/bay)); a = u*nb; ib = np.floor(a); fx = a-ib; fl = np.floor(y/FL); fy = y/FL-fl; face = np.where(side, sg, sg*3)
+            win = (np.abs(fx-.5) < .36) & (np.abs(fy-.52) < .3) & (y < H-1.4); r = np.abs(np.sin(ib*12.9+fl*78.2+face*37.7+b['seed']*913.1)*43758.5) % 1; on = win & (r < np.where(fl < 1, .85, .42)); t = first(y)
+            shade = np.where(side, np.where(sg > 0, 1.0, .62), np.where(sg > 0, .8, .7))*(.86+.28*rg.random(n)); c = hx(WALL[st])*shade[:, None]+hx('#FFB866')*(.34*np.exp(-y/7))[:, None]; c = np.clip(c, 0, 180)
+            c[win & ~on] = hx('#26304A'); warm = np.where((r*977 % 1)[:, None] < .16, hx('#DCE9FF'), np.where((r*331 % 1)[:, None] < .5, hx('#FFC56B'), hx('#FFDB9C'))); c = np.where(on[:, None], warm, c)
+            lit = saves[np.minimum(np.searchsorted(saves, t), len(saves)-1)]; e = np.where(on, np.maximum(lit, t)+y/H*3, t); p = np.stack([x, y, z], 1)
+            m = int((w+l)*2*5); q = rg.random(m); ss = rg.random(m) < w/(w+l); g = np.where(rg.random(m) < .5, 1, -1); ex, ez = np.where(ss, (q-.5)*w, g*w/2), np.where(ss, g*l/2, (q-.5)*l); top = np.stack([ex, np.full(m, y1), ez], 1)   # a bright line round each roof
+            m2 = int((y1-y0)*4*2.2); gy = y0+rg.random(m2)*(y1-y0); post = np.stack([np.where(rg.random(m2) < .5, 1, -1)*w/2, gy, np.where(rg.random(m2) < .5, 1, -1)*l/2], 1); rf = int(w*l*1.2); roof = np.stack([(rg.random(rf)-.5)*w, np.full(rf, y1-.1), (rg.random(rf)-.5)*l], 1); o = np.array([b['x'], 0, b['z']])
+            edge = np.clip(hx(WALL[st])*1.35+12, 0, 185); add(p+o, c, when(e)); add(top+o, edge, when(first(top[:, 1]))); add(post+o, edge*.9, when(first(gy))); add(roof+o, hx('#39445F')*(.8+.4*rg.random((rf, 1))), when(first(roof[:, 1])))
+    # streets: pavement round every block, dashes down the middle, a lamp every 14 m and small trees
+    for c in d['cells']:
+        o = np.array([c['i']*72, 0, c['j']*72.]); n = 2100; u, v = rg.uniform(-29, 29, n), rg.uniform(26.5, 29, n); s = np.where(rg.random(n) < .5, 1, -1); f = rg.random(n) < .5; add(np.stack([np.where(f, u, v*s), 0*u+.1, np.where(f, v*s, u)], 1)+o, hx('#7D7768')*(.65+.5*rg.random((n, 1))), 255)
+        n = 1100; add(np.stack([rg.uniform(-26, 26, n), 0*rg.random(n), rg.uniform(-26, 26, n)], 1)+o, hx('#3A4157')*(.8+.5*rg.random((n, 1))), 255)
+        n = 260; u = rg.uniform(-30, 30, n); u = u[(u % 6) < 3]; add(np.vstack([np.stack([u, 0*u, 0*u+36], 1), np.stack([0*u+36, 0*u, u], 1)])+o, hx('#8C93A6'), 255)
+        for a in (-21, -7, 7, 21):
+            for q in ((a, 27.5), (a, -27.5), (27.5, a), (-27.5, a)): m = 12; add(np.stack([rg.normal(q[0], .3, m), rg.normal(6, .3, m), rg.normal(q[1], .3, m)], 1)+o, hx('#FFE2A6'), 255)
+            for q in ((a+7, 25), (a+7, -25), (25, a+7), (-25, a+7)):
+                if rg.random() < .6: m = 34; g = rg.normal(size=(m, 3)); g /= np.linalg.norm(g, axis=1)[:, None]; add(g*[1.9, 2.2, 1.9]+[q[0], 3.6, q[1]]+o, hx('#4E7F56')*(.6+.6*rg.random((m, 1))), 255)
+        if c['yard']:   # the crews' yard: a shed with a lit front, and their vans
+            for lo, hi, m, col in (((-20, 0, -18), (6, 7, -6), 2600, '#7C8396'), ((-20, 1, -5.9), (6, 5.5, -5.8), 900, '#FFDB9C')): add(box(lo, hi, m)+o, hx(col), 255)
+            for i in range(7): add(box((-19+i*5.6, .5, 8), (-16.4+i*5.6, 3, 13.5), 260)+o, hx('#E9ECF2' if i % 3 else '#F2A23C'), 255)
+    p = np.vstack(P)*K; c = np.vstack(C); e = np.concatenate(E); print('dots', len(p), 'height', p[:, 1].max()); p[:, 1] -= .3; save('city', p, c, e, 32, 30, N=min(len(p), 220000))
+
 # every project with a dot picture, numbered like the ids in site/app.js, and its colour
-ACC = dict(iris='#7FD6B4', opto='#FF7A45', flood='#4FA3FF', cave='#B79BFF', car='#FF4A62', race='#A48BFF', kart='#FFD034', rocket='#5FD3DC', globe='#F5C35A', ftc='#FF9142', gold='#4FD08A', show='#DCE6FF'); ITEMS = list(ACC)
-PAGE = ['iris', 'opto', 'rocket', 'flood', 'cave', 'car', 'race', 'kart', 'show', 'globe', 'ftc', 'gold']   # the order in site/projects.js
+ACC = dict(iris='#7FD6B4', opto='#FF7A45', flood='#4FA3FF', cave='#B79BFF', car='#FF4A62', race='#A48BFF', kart='#FFD034', rocket='#5FD3DC', globe='#F5C35A', ftc='#FF9142', gold='#4FD08A', show='#DCE6FF', city='#7086BD'); ITEMS = list(ACC)
+PAGE = ['iris', 'opto', 'rocket', 'city', 'flood', 'cave', 'car', 'race', 'kart', 'show', 'globe', 'ftc', 'gold']   # the order in site/projects.js
 def name():
-    """The opening: a small copy of every project. extra: 1 to 12, the number of the project."""
-    N = 200000; tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14), show=(0, 14))
+    """The opening: a small copy of every project. extra: 1 to 13, the number of the project."""
+    N = 200000; tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14), show=(0, 14), city=(34, 22))
     P, C, E = [], [], []; per = N//len(ITEMS)+1
     for k, n in enumerate(ITEMS):
-        b = read(n); e = b['e']; q = dict(iris=e >= 0, rocket=e == 1, globe=e != 255, ftc=(e > 0) & (e < 4), race=e == 0, car=e < 250, gold=e == 0, show=(e == 1) | (e == 3) | (e == 2) & (b['p'][:, 2] < 0)).get(n, e >= 0); p, c = b['p'][q]/16384., b['c'][q].astype(float)
+        b = read(n); e = b['e']; q = dict(iris=e >= 0, rocket=e == 1, globe=e != 255, ftc=(e > 0) & (e < 4), race=e == 0, car=e < 250, gold=e == 0, city=e >= 0, show=(e == 1) | (e == 3) | (e == 2) & (b['p'][:, 2] < 0)).get(n, e >= 0); p, c = b['p'][q]/16384., b['c'][q].astype(float)
         if n == 'kart': q = (np.abs(p[:, 0]+.272*1) < .13) & (np.abs(p[:, 1]-0) < .095); p, c = p[q], c[q]
         if n == 'gold': q = (np.abs(p[:, 0]) < 1.01) & (np.abs(p[:, 2]) < 1.01); p, c = p[q], c[q]
+        if n == 'city': q = (p[:, 0] > -.82) & (p[:, 0] < .28) & (np.abs(p[:, 2]) < .83) & ((e < 250) | (rg.random(len(p)) < .5)); p, c = p[q], c[q]   # the middle blocks, or the towers are too small to make out
         if n == 'race': q = c.sum(1) > 660; p, c = p[q], c[q]
         if n == 'iris': q = (np.abs(p[:, 1]) < .78*(1-np.minimum(np.abs(p[:, 0])/1.22, 1)**2.2)+.12); p, c = p[q], c[q]
         yw, pt = tilt.get(n, (0, 0)); y, r = np.radians(yw), np.radians(pt); x, v = rot(p, yw, pt); z = p[:, 1]*np.sin(r)+(-p[:, 0]*np.sin(y)+p[:, 2]*np.cos(y))*np.cos(r); p = np.stack([x, v, z], 1); lo, hi = np.percentile(p, .3, 0), np.percentile(p, 99.7, 0); p = (p-(lo+hi)/2)/max((hi-lo)[0]/2, (hi-lo)[1]/1.5)
@@ -364,7 +401,7 @@ def name():
         i = rg.integers(0, len(p), per) if len(p) < per else rg.permutation(len(p))[:per]; P.append(np.clip(p[i], -1.6, 1.6)); C.append(c[i]); E.append(np.full(per, k+1))
     pp, cc, ee = (np.concatenate(a)[:N] for a in (P, C, E))
     # sorted by where each dot ends up on the page: the copies stand in two rows
-    k = np.array([0]+[PAGE.index(n) for n in ITEMS])[ee.astype(int)]; o = np.argsort((k % 6-2.5)/2.5*.85+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, DOT); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; write('name', b)
+    k = np.array([0]+[PAGE.index(n) for n in ITEMS])[ee.astype(int)]; o = np.argsort((k % 7-3)/3*.87+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, DOT); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; write('name', b)
 
-for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, show, name):
+for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, show, city, name):
     if not only or f.__name__ in only: f()

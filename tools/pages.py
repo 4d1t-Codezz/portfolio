@@ -28,6 +28,6 @@ with sync_playwright() as p:
     g.click('header a[href="#all"], header a:nth-child(2)') if False else None
     for i in range(40): wheel([100, -100, 240, -30][i % 4]); time.sleep(.11)
     rest(2); ok('messy scrolling still ends on a whole page', now() >= 0, True)
-    g.goto(url+'#race-replay'); g.reload(); rest(3); ok('a link to one project opens on it', now(), 7)
+    g.goto(url+'#race-replay'); g.reload(); rest(3); ok('a link to one project opens on it', now(), 1+g.evaluate("[...document.querySelectorAll('.stage')].findIndex(s=>s.id==='race-replay')"))
     c = b.new_context(viewport={'width': 1440, 'height': 860}, reduced_motion='reduce'); g = c.new_page(); g.goto(url); rest(2); g.mouse.move(900, 400); g.mouse.wheel(0, 100); rest(.4); ok('with reduced motion', g.evaluate(NOW), 1); b.close()
 print('ALL GOOD' if not bad else f'{len(bad)} PROBLEMS: {bad}')

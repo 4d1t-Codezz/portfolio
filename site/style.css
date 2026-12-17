@@ -22,7 +22,7 @@ header { background: var(--live); padding-block: 12px; } header::after { content
 .who h1 { font: 900 clamp(52px, 5.2vw, 84px)/.9 var(--big); letter-spacing: -.005em; }
 .who p { font-size: clamp(18px, 1.4vw, 21px); line-height: 1.42; text-wrap: pretty; max-width: 33em; margin-top: 18px; }
 .who ul { list-style: none; padding: 0; font-size: 16px; line-height: 1.4; } .who li { padding: 8px 0; border-top: 1px solid rgb(241 238 230 / .22); } .who b { font-weight: 700; }
-.minis { flex: 1; min-height: 300px; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); gap: 10px 12px; }
+.minis { flex: 1; min-height: 300px; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 10px 12px; }
 .minis a { display: flex; flex-direction: column; justify-content: flex-end; text-align: center; text-decoration: none; font-size: 15px; font-weight: 600; line-height: 1.25; border-radius: 6px; padding: 6px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .minis .rest { justify-content: center; font-size: 17px; text-decoration: underline; }
 .new { font: 700 13px/1.4 var(--text); background: #FFD034; color: #201800; border-radius: 3px; padding: 1px 6px; margin-left: 4px; display: inline-block; letter-spacing: 0; vertical-align: middle; }
@@ -90,7 +90,7 @@ dialog button { font: 600 15px var(--text); color: inherit; background: none; bo
   :root { --view: clamp(236px, 43svh, 460px); } html { scroll-behavior: auto; }
   #view { position: sticky; top: 0; height: var(--view); z-index: 3; touch-action: pan-y pinch-zoom; } #view::after { content: ""; position: absolute; inset: 100% 0 auto; height: 18px; background: linear-gradient(var(--live), transparent); pointer-events: none; }
   #strip, header .wide, .minis .new { display: none; } header { padding-block: 5px; height: 46px; } header::after { height: 14px; } header nav { gap: 18px; font-size: 15px; }
-  #view .minis { position: absolute; inset: 48px 8px 2px; min-height: 0; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 0 4px; } .minis a { font-size: 12.5px; padding: 2px 0; touch-action: pan-y pinch-zoom; } .minis .rest { font-size: 13.5px; }
+  #view .minis { position: absolute; inset: 48px 8px 2px; min-height: 0; grid-template: repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 0 4px; } .minis a { font-size: min(12.5px, 3.3vw); white-space: nowrap; padding: 2px 0; touch-action: pan-y pinch-zoom; } .minis .rest { font-size: 13.5px; grid-column: span 2; }
   .hero, .stage { min-height: calc(100svh - var(--view)); touch-action: auto; } .hero { padding: 26px var(--pad) 48px; justify-content: center; } .who { grid-template-columns: 1fr; gap: 24px; } .who h1 { font-size: 54px; } .who p { font-size: 18px; margin-top: 14px; }
   .stage { display: flex; flex-direction: column; gap: 16px; margin-top: 0; font-size: 18px; line-height: 1.45; padding: 18px var(--pad) 56px; background: var(--bg); scroll-margin-top: calc(var(--view) - 1px); } .copy { max-width: min(40rem, 100%); align-self: flex-start; } .art { display: none; } .more { display: contents; }
   .stage h2 { font-size: calc(var(--s) * min(3.4vw, 23px)); } .all h2 { font-size: clamp(58px, 17vw, 96px); } .awards { grid-template-columns: 1fr; gap: .6em; } .links a { padding: 13px 20px; }

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.evaluate("document.getElementById('iris').scrollIntoView({behavior:'instant'})"); time.sleep(1); g.click('#strip a:nth-child(6)'); time.sleep(3); print('strip click lands on', g.evaluate("document.querySelector('#strip [aria-current]').textContent"))
     g.mouse.move(1000, 400); g.mouse.down(); g.mouse.move(1300, 430, steps=8); shot(g, 'drag'); g.mouse.up()
     g.click('#lights-out [data-pic]'); time.sleep(.8); g.click('[data-go="1"]'); time.sleep(.6); print('viewer', g.evaluate("[box.open, box.querySelector('p').textContent, box.querySelector('img').naturalWidth]")); shot(g, 'viewer'); g.keyboard.press('Escape'); print('viewer closed', not g.evaluate('box.open'))
-    g.click('#cave-swarm .links a'); time.sleep(2.5); print('video plays', g.evaluate("(()=>{const v=box.querySelector('video');return [box.open, !v.hidden, v.videoWidth, v.currentTime>.5, v.muted, v.error?.message]})()")); shot(g, 'video'); g.keyboard.press('Escape'); time.sleep(.3); print('video stops', g.evaluate("box.querySelector('video').paused"))
+    g.click('#cave-swarm .links [data-video]'); time.sleep(2.5); print('video plays', g.evaluate("(()=>{const v=box.querySelector('video');return [box.open, !v.hidden, v.videoWidth, v.currentTime>.5, v.muted, v.error?.message]})()")); shot(g, 'video'); g.keyboard.press('Escape'); time.sleep(.3); print('video stops', g.evaluate("box.querySelector('video').paused"))
     # nothing may sit under the bar on the right, and no two blocks of a page may overlap
     for W, H in ((1440, 860), (1920, 1000), (1280, 620), (1024, 700)):
         g.set_viewport_size({'width': W, 'height': H}); time.sleep(.6)

@@ -25,7 +25,7 @@ with sync_playwright() as p:
             g.evaluate("i=>document.getElementById(i).scrollIntoView()", i); time.sleep(.15)
             r = g.evaluate("i=>[document.querySelector('#view').getBoundingClientRect().top, document.querySelector('#'+i+' .dotnote').getBoundingClientRect().top, document.querySelector('#'+i+' h2').getBoundingClientRect().bottom, document.querySelector('#'+i+' .links a')?.offsetHeight]", i)
             if not (abs(r[0]) < 1 and view <= r[1] < view+40 and r[2] < h and (r[3] or 0) >= 40): need(False, f'{tag} {i} {r}')
-        g.evaluate("scrollTo(0, 0)"); time.sleep(.6); g.tap('.minis a:nth-child(8)'); time.sleep(1.2); need(abs(g.evaluate("document.getElementById('karting').getBoundingClientRect().top")-view) < 4, f'{tag} tapping a small picture opens its project')
+        g.evaluate("scrollTo(0, 0)"); time.sleep(.6); g.tap('.minis a[href="#karting"]'); time.sleep(1.2); need(abs(g.evaluate("document.getElementById('karting').getBoundingClientRect().top")-view) < 4, f'{tag} tapping a small picture opens its project')
         g.evaluate("document.getElementById('lights-out').scrollIntoView()"); time.sleep(.3)
         for k in range(4): swipe(w/2, h*.85, w/2, h*.35, n=8); g.screenshot(path=f'{out}/p-{tag}-roll{k}.jpg', type='jpeg', quality=70)
         g.evaluate("scrollTo(0, document.querySelector('#all').offsetTop - innerHeight*.55)"); time.sleep(1); g.screenshot(path=f'{out}/p-{tag}-end.jpg', type='jpeg', quality=80); c.close()
