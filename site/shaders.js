@@ -49,6 +49,11 @@ vec3 pose(int id, vec3 q, vec4 c, mat4 M, out vec3 col, out float s) {
   }
   else if (id == 11) { if (e > .5) { // robot: extra is a ball in the air
     float f = fract(uTime * .34 + e / 7.), u = f * 1.36, a = H(e) - .5; p += vec3(a * .5 + a * u * .1, .18 + 3.1 * u - 2.75 * u * u, -.82 - u * .52); s = smoothstep(0., .05, f) * smoothstep(1., .94, f); } }
+  else if (id == 12) { // the show: extra 1 the globe, 2 beams, 3 the person, 10 and up a phone light
+    if (e > .5 && e < 1.5) { float a = uTime * .12, ca = cos(a), sa = sin(a); p = vec3(p.x * ca + p.z * sa, p.y, p.z * ca - p.x * sa); vec3 n = (M * vec4(p - vec3(0., -.5244, 0.), 0.)).xyz; if (n.z < -.06) s = 0.; col *= .62 + .55 * smoothstep(-.2, .5, n.y); s *= 1.06; }
+    else if (e > 1.5 && e < 2.5) { float a = atan(p.z, p.x), w = .5 + .5 * sin(a * 3. - uTime * .9); col = mix(uBg, col, .45 + .75 * w); s = .8; }
+    else if (e > 9.) { float w = fract(e * .137 + uTime * .11); s = 1.25 * (.35 + .65 * smoothstep(0., .12, w) * smoothstep(1., .8, w)); }
+  }
   return p;
 }
 void main() {

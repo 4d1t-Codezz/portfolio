@@ -311,25 +311,60 @@ def gold():
     for k in range(7): ball([0, 0, 0], 1050, k+1)
     p = np.vstack(P)/K; e = np.concatenate(E); p[e == 0, 1] -= .62; save('gold', p, np.vstack(C), e, -130, 14)
 
-ITEMS = ['iris', 'opto', 'rocket', 'flood', 'cave', 'car', 'race', 'kart', 'globe', 'ftc', 'gold']   # same order as site/projects.js
-ACC = ['#7FD6B4', '#FF7A45', '#5FD3DC', '#4FA3FF', '#B79BFF', '#FF4A62', '#A48BFF', '#FFD034', '#F5C35A', '#FF9142', '#4FD08A']
+def show():
+    """The stage of One Night: the Earth dome with one person on top, the lights over it, and the far side of the stadium, seat by seat.
+    Stands at 1:44 and the dome at 1:30, so the dome is bigger than it should be. extra: 1 dome, 2 light beams, 3 person, 10 to 250 a phone light, 0 the rest."""
+    tex = np.array(Image.open(DEV+'ye-live/public/tex/earthc.jpg').convert('RGB').resize((720, 360), Image.LANCZOS)).astype(float); P, C, E = [], [], []
+    def add(p, c, e): P.append(p); C.append(np.tile(c, (len(p), 1)) if np.ndim(c) == 1 else c); E.append(np.full(len(p), e) if np.ndim(e) == 0 else e)
+    # the dome: a cap of a ball, radius 16.5 m and 11.6 m high
+    n = 74000; r0, h0, k = 16.5, 11.6, 1/30; R = (r0*r0+h0*h0)/2/h0; th1 = np.arcsin(r0/R) if h0 < R else np.pi-np.arcsin(r0/R); ct = rg.uniform(np.cos(th1), 1, n); th = np.arccos(ct); ph = rg.random(n)*2*np.pi
+    q = np.stack([np.sin(th)*np.cos(ph), ct, np.sin(th)*np.sin(ph)], 1); a, b = np.radians(52), 0; w = np.stack([q[:, 0], q[:, 1]*np.cos(a)+q[:, 2]*np.sin(a), -q[:, 1]*np.sin(a)+q[:, 2]*np.cos(a)], 1)   # tipped over, so land shows as well as ice
+    lat, lon = np.arcsin(np.clip(w[:, 1], -1, 1)), np.arctan2(w[:, 0], w[:, 2]); c = tex[((.5-lat/np.pi)*359).astype(int).clip(0, 359), (((lon/np.pi/2+.22) % 1)*719).astype(int)]
+    dome = q*R*k; dome[:, 1] += (h0-R)*k; add(dome, np.clip(c*1.05+[10, 26, 62], 0, 255), 1); t = rg.random(5000)*2*np.pi; add(np.stack([np.cos(t)*r0*k, rg.normal(0, .004, 5000), np.sin(t)*r0*k], 1), hx('#9FC4FF'), 0)
+    # the person on top, with no face
+    top = h0*k
+    for a, b, r, m in (((-.011, 0, 0), (-.009, .05, 0), .008, 200), ((.011, 0, 0), (.009, .05, 0), .008, 200), ((0, .05, 0), (0, .098, 0), .017, 500), ((.018, .09, 0), (.04, .118, .012), .006, 160), ((-.018, .09, 0), (-.026, .05, 0), .006, 160)): add(tube(a, b, r, m)+[0, top, 0], hx('#FFF6E4'), 3)
+    v = rg.normal(size=(700, 3)); add(v/np.linalg.norm(v, axis=1)[:, None]*.013+[0, top+.118, 0], hx('#FFF6E4'), 3)
+    # beams from a small ring high in the roof down to a wide ring on the stage
+    for j in range(22):
+        a = (j+.5)/22*2*np.pi; m = 900; t = rg.random(m)**.8; s = .004+.012*t; u = np.array([np.cos(a), 0, np.sin(a)]); p = np.outer(1-t, u*2.6*k+[0, 1.36, 0])+np.outer(t, u*23.5*k)+rg.normal(size=(m, 3))*s[:, None]; g = (.62-.36*t)[:, None]; add(p, hx('#DDE8FF')*g+hx(BG)*(1-g), 2)
+    # the seats, row by row, from the game's own numbers (src/show/venue.js, 'reliant'). Only the far side and a little of both ends
+    K = 1/44
+    def ring(hx_, hz, r, step):
+        sx, sz = hx_-r, hz-r; L = np.array([2*sx, np.pi*r/2, 2*sz, np.pi*r/2]*2); n = int(L.sum()/step); s = np.arange(n)/n*L.sum(); e = np.concatenate([[0], np.cumsum(L)]); i = np.searchsorted(e, s, 'right')-1; i = i.clip(0, 7); s = s-e[i]; a = s/r; S_, C_ = np.sin(a), np.cos(a)
+        return np.stack([np.choose(i, [-sx+s, sx+r*S_, 0*s+hx_, sx+r*C_, sx-s, -sx-r*S_, 0*s-hx_, -sx-r*C_]), np.choose(i, [0*s-hz, -sz-r*C_, -sz+s, sz+r*S_, 0*s+hz, sz+r*C_, sz-s, -sz-r*S_])], 1)
+    seat = []
+    for HX, HZ, r, y, rows, rise, deep, gap in ((42, 60, 27, 1.8, 30, .42, .84, .86), (63, 81, 46, 17.5, 9, .5, .84, .95), (68, 86, 51, 25.5, 27, .62, .8, 1.02)):
+        for j in range(rows):
+            o = j*deep+.45; q = ring(HX+o, HZ+o, r+o, gap); ai = np.abs((np.arctan2(q[:, 0], q[:, 1])/(np.pi/14)) % 1-.5); q = q[ai < .465]; seat.append(np.stack([q[:, 1], np.full(len(q), y+j*rise), q[:, 0]], 1))
+    s = np.vstack(seat)*K; g = np.abs(s[:, 0])*5/(5-s[:, 2]); s = s[(rg.random(len(s)) < np.clip((.75-s[:, 2])/.5, 0, 1)) & (rg.random(len(s)) < np.clip((1.66-g)/.45, 0, 1))]; print('seats', len(s)); lit = rg.random(len(s)) < .2
+    d = s[~lit]; i = rg.integers(0, len(d), 46000); shade = rg.random((len(d), 1)); cc = hx('#35415F')*(1-shade)+hx('#5C6A90')*shade; add(d[i]+rg.normal(0, .004, (46000, 3))+[0, .008, 0], cc[i], 0)
+    d = s[lit]; i = np.repeat(np.arange(len(d)), 5); add(d[i]+rg.normal(0, .0022, (len(i), 3))+[0, .022, 0], hx('#F4F6FF'), 10+(i*37) % 240)
+    # the gold line of light round the middle, and the crowd on the floor
+    q = ring(67.8, 85.8, 50.8, .05); q = np.repeat(q, 4, 0); p = np.stack([q[:, 1]*K, (22.4+rg.random(len(q))*1.3)*K, q[:, 0]*K], 1); p = p[(rg.random(len(p)) < np.clip((.75-p[:, 2])/.5, 0, 1)) & (rg.random(len(p)) < np.clip((1.66-np.abs(p[:, 0])*5/(5-p[:, 2]))/.45, 0, 1))]; p = p[rg.permutation(len(p))[:9000]]; add(p, hx('#FFC163'), 0)
+    n = 60000; p = np.stack([rg.uniform(-1.36, 1.36, n), rg.random(n)*.03, rg.uniform(-.95, .72, n)], 1); rr = np.hypot(p[:, 0], p[:, 2]); p = p[(rr > .9) & (rg.random(n) < np.clip((1.5-np.abs(p[:, 0]))/.5, 0, 1)) & (rg.random(n) < np.clip((.72-p[:, 2])/.4, 0, 1))][:12000]; sh = rg.random((len(p), 1)); add(p, hx('#35415F')*(1-sh)+hx('#5C6A90')*sh, 0); i = rg.permutation(len(p))[:700]; i = np.repeat(i, 5); add(p[i]+rg.normal(0, .0022, (len(i), 3))+[0, .02, 0], hx('#F4F6FF'), 10+(i*37) % 240)
+    p = np.vstack(P); p[:, 1] -= .52; e = np.concatenate(E); print('dots', len(p)); save('show', p, np.vstack(C), e, 0, 13, N=len(p))
+
+# every project with a dot picture, numbered like the ids in site/app.js, and its colour
+ACC = dict(iris='#7FD6B4', opto='#FF7A45', flood='#4FA3FF', cave='#B79BFF', car='#FF4A62', race='#A48BFF', kart='#FFD034', rocket='#5FD3DC', globe='#F5C35A', ftc='#FF9142', gold='#4FD08A', show='#DCE6FF'); ITEMS = list(ACC)
+PAGE = ['iris', 'opto', 'rocket', 'flood', 'cave', 'car', 'race', 'kart', 'show', 'globe', 'ftc', 'gold']   # the order in site/projects.js
 def name():
-    """The opening: a small copy of every project. extra: 1 to 11, the project."""
-    N = 200000; tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14))
+    """The opening: a small copy of every project. extra: 1 to 12, the number of the project."""
+    N = 200000; tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14), show=(0, 14))
     P, C, E = [], [], []; per = N//len(ITEMS)+1
     for k, n in enumerate(ITEMS):
-        b = read(n); e = b['e']; q = dict(iris=e >= 0, rocket=e == 1, globe=e != 255, ftc=(e > 0) & (e < 4), race=e == 0, car=e < 250, gold=e == 0).get(n, e >= 0); p, c = b['p'][q]/16384., b['c'][q].astype(float)
+        b = read(n); e = b['e']; q = dict(iris=e >= 0, rocket=e == 1, globe=e != 255, ftc=(e > 0) & (e < 4), race=e == 0, car=e < 250, gold=e == 0, show=(e == 1) | (e == 3) | (e == 2) & (b['p'][:, 2] < 0)).get(n, e >= 0); p, c = b['p'][q]/16384., b['c'][q].astype(float)
         if n == 'kart': q = (np.abs(p[:, 0]+.272*1) < .13) & (np.abs(p[:, 1]-0) < .095); p, c = p[q], c[q]
         if n == 'gold': q = (np.abs(p[:, 0]) < 1.01) & (np.abs(p[:, 2]) < 1.01); p, c = p[q], c[q]
         if n == 'race': q = c.sum(1) > 660; p, c = p[q], c[q]
         if n == 'iris': q = (np.abs(p[:, 1]) < .78*(1-np.minimum(np.abs(p[:, 0])/1.22, 1)**2.2)+.12); p, c = p[q], c[q]
         yw, pt = tilt.get(n, (0, 0)); y, r = np.radians(yw), np.radians(pt); x, v = rot(p, yw, pt); z = p[:, 1]*np.sin(r)+(-p[:, 0]*np.sin(y)+p[:, 2]*np.cos(y))*np.cos(r); p = np.stack([x, v, z], 1); lo, hi = np.percentile(p, .3, 0), np.percentile(p, 99.7, 0); p = (p-(lo+hi)/2)/max((hi-lo)[0]/2, (hi-lo)[1]/1.5)
         # dark dots would vanish on the dark page, so they take the project's own colour
-        l = (c@[.3, .59, .11]/255)[:, None]; w = np.clip((l-.12)/.3, 0, 1); c = c*w+hx(ACC[k])*(.55+.45*rg.random((len(c), 1)))*(1-w)
+        l = (c@[.3, .59, .11]/255)[:, None]; w = np.clip((l-.12)/.3, 0, 1); c = c*w+hx(ACC[n])*(.55+.45*rg.random((len(c), 1)))*(1-w)
         i = rg.integers(0, len(p), per) if len(p) < per else rg.permutation(len(p))[:per]; P.append(np.clip(p[i], -1.6, 1.6)); C.append(c[i]); E.append(np.full(per, k+1))
     pp, cc, ee = (np.concatenate(a)[:N] for a in (P, C, E))
     # sorted by where each dot ends up on the page: the copies stand in two rows
-    k = ee.astype(int); o = np.argsort(((k-1) % 6-2.5)/2.5*.85+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, DOT); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; write('name', b)
+    k = np.array([0]+[PAGE.index(n) for n in ITEMS])[ee.astype(int)]; o = np.argsort((k % 6-2.5)/2.5*.85+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, DOT); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; write('name', b)
 
-for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, name):
+for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, show, name):
     if not only or f.__name__ in only: f()

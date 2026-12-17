@@ -4,7 +4,6 @@
 //   (if you rename a project, delete that file and the title falls back to the main one).
 // dots: says what the dots are. touch: the same for phones, where there is no cursor.
 // awards: results, shown large. role: what Aditya did. how: the short "how it works" list. short: the name in the bar on the right.
-// The order of the projects with a shape must match ITEMS in tools/bake.py, which draws the small copies on the opening screen.
 // links: [text, address]. An .mp4 opens in the viewer, with a caption as the third value. Every project should have at least one.
 // hide: true removes a project from the whole site.
 const GH = 'https://github.com/4d1t-Codezz/', WEB = 'https://4d1t-codezz.github.io/';
@@ -21,7 +20,7 @@ export const projects = [
     how: ['Stereo depth read 97.5% of distances correctly in bench tests. Still objects were read correctly 95% of the time within 5 m.', '80 kinds of object map to 43 vibration patterns, stronger as things get closer.', 'It took 17 versions of the enclosure to stop one motor from shaking the whole forehead.'],
     facts: ['Jetson Orin Nano', 'RealSense depth camera', '246 g'],
     links: [['See the project', WEB + 'opto-haptic-ai/']], pics: ['The headset', 'The motor grid inside', 'Earlier versions at the fair'] },
-  { id: 'hoverslam', shape: 'rocket', name: 'Hoverslam', year: '2026', type: 'Simulators', isNew: true, color: '#5FD3DC', size: 5.2,
+  { id: 'hoverslam', shape: 'rocket', name: 'Hoverslam', year: '2026', type: 'Simulators', color: '#5FD3DC', size: 5.2,
     line: 'Land a falling rocket on a moving ship',
     text: 'A 141-foot booster drops toward a ship at 500 mph. Its engine lights only once, and even at lowest power it pushes harder than the rocket weighs, so it can’t hover. It has to hit zero speed exactly at the deck. Try it by hand, then watch a computer do it while you shove it around.',
     dots: 'One landing from the sim, at half speed. The lines are the paths its planner worked out on the way down.', how: ['Ten times a second, the planner works out five complete landings and flies the cheapest one that works.', 'The solver is written from scratch and runs in your browser in 1 to 2 milliseconds.', 'When the ship drives 660 feet away mid-fall, the planner landed all 200 test drops. A simple rule landed 1%.'],
@@ -36,7 +35,7 @@ export const projects = [
   { id: 'cave-swarm', shape: 'cave', name: 'Cave Swarm', year: '2026', type: 'Simulators', color: '#B79BFF', size: 4.1,
     line: 'Six drones map a cave none of them has seen',
     text: 'No map, no light, and radio that rock can block. Each drone only knows what its own laser has hit and what a teammate in range has told it. They split up the cave, look for people, and get home before the battery runs out.',
-    dots: 'Laser hits from one simulated run, in the order they were found. One color per drone.', how: ['Each drone fires about 72,000 laser beams a second and builds its own map from the hits.', 'Drones in radio range bid on where to go next, so they spread out with nobody in charge.', 'Tests check that no drone ever reads the real cave. Fill the unseen parts with rock and the flight comes out identical.'],
+    dots: 'Laser hits from one simulated run, in the order they were found. One color per drone.', how: ['Each drone fires about 72,000 laser beams a second and builds its own map from the hits.', 'Drones in radio range bid on where to go next, so they spread out with nobody in charge. One carries the news back to base.', 'I flew five ways of deciding through the same 40 unseen caves. With this one, base knew 90% of the cave in 112 seconds. With every drone for itself it took 152.'],
     facts: ['Simulated lidar', 'Frontier exploration', 'In progress'], links: [['Watch a mission', 'video/cave-swarm.mp4', 'One real run of the simulation, sped up. Six drones map a cave none of them has seen and look for five missing people.']], pics: ['The whole cave, partly mapped', 'Riding along with one drone'] },
   { id: 'lights-out', shape: 'car', name: 'Lights Out', year: '2026', type: 'Simulators', color: '#FF5A6E', size: 5.2,
     line: 'A Formula 1 sim that runs in your browser',
@@ -56,6 +55,12 @@ export const projects = [
     dots: 'All 81 layouts, with a kart lapping each one.', how: ['Adult, Super, Junior and Drift karts, each with its own handling.', 'The editor has hills, bridges and scenery. You share a track with a code or a link.', 'Installs on Windows and Mac and updates itself, or runs with nothing to install.'],
     facts: ['Windows, Mac and browser', 'Track editor', 'Online races for 6'],
     links: [['Play it', WEB + 'full-send-karting/'], ['Code', GH + 'full-send-karting']], pics: ['A race', 'The garage', 'The track editor'] },
+  { id: 'one-night', shape: 'show', name: 'One Night', title: 'One<br>Night', year: '2026', type: 'Simulators', isNew: true, color: '#DCE6FF', size: 5.4,
+    line: 'A stadium show, seen by the person on stage',
+    text: 'A fan-made 3D game about Ye’s Halloween 2026 concert in Houston. You stand on top of a giant globe in the middle of the stadium and play the show from the performer’s own eyes. Then you drive across the city to the after party. Ye and his team had no part in it. It has flashing lights.',
+    dots: 'The globe, the lights and the far stands, from the game’s own measurements. The globe is drawn bigger than it is.', how: ['A fan’s recording plays in YouTube’s own player, and the lights, globe and curtain follow it through all 49 songs.', 'More than 41,000 people in the stands move, and hold up their phones.', 'The light beams are worked out for every pixel, so they thicken where the haze does.'],
+    facts: ['Three.js', 'No game engine', 'First person'],
+    links: [['Play it', WEB + 'one-night/'], ['Code', GH + 'one-night']], pics: ['On top of the globe', 'The drive across Houston', 'The after party'] },
   { id: 'citizenx', shape: 'globe', name: 'The CitizenX', title: 'The<br>CitizenX', short: 'CitizenX', year: '2026', type: 'Websites', color: '#F5C35A', size: 5.8,
     line: 'World affairs, explained by students for students',
     text: 'A student publication that grew out of a club at Awty International School. It has articles from six regions, a tracker of the people killed and displaced in current wars, podcasts, and games about how the world works.',
@@ -78,7 +83,6 @@ export const projects = [
     links: [['Robot code', 'https://github.com/awtybots/2026Rebuilt'], ['Team website', 'https://www.awtybots5829.org/'], ['Redesign code', GH + 'awtybots-site']], pics: ['Goldfire'] },
   { id: 'typofix', name: 'Typofix', year: '2026', type: 'Tools', line: 'Fixes typos as you type, in every app on Mac and Windows', links: [['Code', GH + 'typofix']] },
   { id: 'tape', name: 'Tape-following car', year: '2026', type: 'Robotics', line: 'A self-driving QCar2 that follows yellow tape with its camera. Group project', links: [['Try it', 'try/tape.html']] },
-  { id: 'tree', name: 'Houston TREE Initiative', year: '2026', type: 'Websites', line: 'Website for a youth-led tree-equity nonprofit', links: [['Visit', WEB + 'tree-initiative/'], ['Code', GH + 'tree-initiative']] },
 ].filter(p => !p.hide);
 // The list near the end of the page.
 export const experience = [
