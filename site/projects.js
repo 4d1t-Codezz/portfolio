@@ -75,7 +75,7 @@ export const projects = [
     awards: [['FIRST Championship', 'Archimedes Division, 2026'], ['Finalist', 'McAllen district event, plus the Team Sustainability Award'], ['3rd place', 'Space City district event, plus the Industrial Design Award'], ['Creativity Award', 'Texas district championships']], role: 'Programming, building, CAD, and strategy and scouting. I also redesigned the team website',
     how: ['The robot aims at the hub by itself, and leads the shot when it’s moving.', 'In April I worked on its autonomous routines and on varying the shooter’s speed.', 'It logs every match, so we can see afterward exactly what it did.'],
     facts: ['Java', 'Swerve drive', 'Auto-aim'],
-    links: [['Robot code', 'https://github.com/awtybots/2026Rebuilt'], ['Team website', WEB + 'awtybots-site/'], ['Website code', GH + 'awtybots-site']], pics: ['Goldfire'] },
+    links: [['Robot code', 'https://github.com/awtybots/2026Rebuilt'], ['Team website', 'https://www.awtybots5829.org/'], ['Redesign code', GH + 'awtybots-site']], pics: ['Goldfire'] },
   { id: 'typofix', name: 'Typofix', year: '2026', type: 'Tools', line: 'Fixes typos as you type, in every app on Mac and Windows', links: [['Code', GH + 'typofix']] },
   { id: 'tape', name: 'Tape-following car', year: '2026', type: 'Robotics', line: 'A self-driving QCar2 that follows yellow tape with its camera. Group project', links: [['Try it', 'try/tape.html']] },
   { id: 'tree', name: 'Houston TREE Initiative', year: '2026', type: 'Websites', line: 'Website for a youth-led tree-equity nonprofit', links: [['Visit', WEB + 'tree-initiative/'], ['Code', GH + 'tree-initiative']] },
