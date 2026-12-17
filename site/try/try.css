@@ -1,13 +1,14 @@
-@font-face { font-family: Archivo; src: url(../fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: 'Big Shoulders'; src: url(../fonts/bigshoulders.woff2) format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Familjen Grotesk'; src: url(../fonts/familjen.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }
-body { font: 400 17px/1.45 Archivo, system-ui, sans-serif; color: var(--fg); min-height: 100svh; display: flex; flex-direction: column; gap: 18px; padding: 16px clamp(16px, 3.4vw, 56px) 24px; -webkit-font-smoothing: antialiased; }
+body { font: 400 18px/1.45 'Familjen Grotesk', system-ui, sans-serif; color: var(--fg); min-height: 100svh; display: flex; flex-direction: column; gap: 18px; padding: 16px clamp(16px, 3.4vw, 56px) 24px; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: .2em; } a, button { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .top a { display: inline-block; padding: 8px 0; font-weight: 600; text-decoration: none; } .top a:hover { text-decoration: underline; }
-h1 { font-weight: 850; font-stretch: 112%; font-size: clamp(30px, 3.4vw, 48px); line-height: 1; letter-spacing: -.02em; }
+h1 { font: 900 clamp(44px, 5.4vw, 80px)/1 'Big Shoulders', Impact, sans-serif; letter-spacing: -.01em; }
 .about { max-width: 46em; margin-top: 8px; text-wrap: pretty; }
 .note { font-size: 15px; max-width: 52em; opacity: .85; text-wrap: pretty; }
-button { font: 650 17px/1.2 Archivo, system-ui, sans-serif; color: inherit; background: none; border: 1.5px solid currentColor; border-radius: 4px; padding: 12px 20px; cursor: pointer; }
+button { font: 700 17px/1.2 'Familjen Grotesk', system-ui, sans-serif; color: inherit; background: none; border: 1.5px solid currentColor; border-radius: 4px; padding: 12px 20px; cursor: pointer; }
 button.main { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 [hidden] { display: none !important; }

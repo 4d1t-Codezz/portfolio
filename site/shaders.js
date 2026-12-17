@@ -3,13 +3,13 @@
 export const VS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 pA; layout(location=1) in vec4 cA; layout(location=2) in vec3 pB; layout(location=3) in vec4 cB;
-uniform int uA, uB; uniform mat4 uMA, uMB; uniform vec4 uFA, uFB; uniform vec2 uProj, uGaze; uniform float uT, uTime, uDot, uBlink, uCyc; uniform vec4 uAux[24]; uniform vec4 uMini[12], uBot, uRk, uUp; uniform float uNow; uniform sampler2D uField; uniform vec3 uBg;
+uniform int uA, uB; uniform mat4 uMA, uMB; uniform vec4 uFA, uFB; uniform vec2 uProj, uGaze; uniform float uTurn, uT, uTime, uDot, uBlink, uCyc; uniform vec4 uAux[24]; uniform vec4 uMini[12], uBot, uRk, uUp; uniform float uNow; uniform sampler2D uField; uniform vec3 uBg;
 out vec3 vC;
 float H(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 vec3 pose(int id, vec3 q, vec4 c, mat4 M, out vec3 col, out float s) {
   vec3 p = q / 16384.; col = c.rgb; s = 1.; float e = c.a * 255., k = float(gl_VertexID);
   if (id == 0) { // the opening: a small turning copy of each project (extra is its number)
-    vec4 m = uMini[int(e + .5) - 1]; float a = e > 8.5 && e < 9.5 ? uTime * .45 : sin(uTime * .55 + e * 1.7) * .55; a += (m.w - 1.) * 1.2; float ca = cos(a), sa = sin(a); p = vec3(p.x * ca + p.z * sa, p.y + .05 * sin(uTime * .9 + e * 2.1), p.z * ca - p.x * sa); p = vec3(m.xy, 0.) + p * m.z * m.w;
+    vec4 m = uMini[int(e + .5) - 1]; float a = e > 8.5 && e < 9.5 ? uTime * .45 : sin(uTime * .55 + e * 1.7) * .55; a += (m.w - 1.) * 1.2 + uTurn; float ca = cos(a), sa = sin(a); p = vec3(p.x * ca + p.z * sa, p.y + .05 * sin(uTime * .9 + e * 2.1), p.z * ca - p.x * sa); p = vec3(m.xy, 0.) + p * m.z * m.w;
     col = min(col * 1.2, 1.); }
   else if (id == 1) { // eye: extra < 250 is the iris, the rest are the lids
     float open = 1. - uBlink, u = min(abs(p.x) / 1.22, 1.);
@@ -20,14 +20,14 @@ vec3 pose(int id, vec3 q, vec4 c, mat4 M, out vec3 col, out float s) {
   }
   else if (id == 2) { if (e > .5) { // headset: extra is the motor number
     float a = uAux[int(e + .5) - 1].x; vec3 n = normalize(vec3(p.x, 0., p.z)); p += n * (.05 * a + .022 * a * sin(uTime * 70. + e)) + (vec3(H(k), H(k + 7.), H(k + 3.)) - .5) * .02 * a; col = mix(col, vec3(1., .93, .42), a * .9); s = 1. + a * .35; } }
-  else if (id == 3) { float w = (uCyc * 255. - e) / 6.; if (e < 252. && w > 0.) { // flood: extra is when this spot first went under
-    p.y += .012 + .006 * sin(uTime * 2. + p.x * 22. + p.z * 17.); col = mix(col, mix(vec3(.75, .95, 1.), vec3(.13, .56, .93), clamp(w * .3, 0., 1.)), clamp(w, 0., 1.)); s = 1.22; } }
+  else if (id == 3) { if (e < 252.) { float w = uCyc * 255. - e; // flood: extra below 252 is water, by when it got there. It wells up to its highest level
+    if (w < 0.) s = 0.; else { float f = exp(-w * .09), g = .5 + .5 * sin(uTime * 1.6 + p.x * 34. + p.z * 23.); p.y += .003 * g - .018 * f; col = mix(col * (.9 + .25 * g), vec3(.8, .95, 1.), f * .75); s = 1.18; } } }
   else if (id == 4) { float w = uCyc * 255. - e; if (w < 0.) s = 0.; else { float f = exp(-w * .35); col = mix(col, vec3(1.), f * .8); s = 1. + f * 1.1; } } // cave: when the laser hit it
-  else if (id == 5) { if (e > 250.) { p.x = mod(p.x + uTime * WIND + 1.6, 3.2) - 1.6; s = .9 * smoothstep(1.6, 1.1, abs(p.x)); } } // car: road streaks
+  else if (id == 5) { if (e > 250.) { p.x = mod(p.x + uTime * WIND + 1.6, 3.2) - 1.6; s = .9 * smoothstep(1.35, .8, abs(p.x)); } } // car: road streaks
   else if (id == 6) { if (e > .5) { p += uAux[int(e + .5) - 1].xyz; s = 1.1; } } // race: extra is the car number
   else if (id == 7) { // karts: extra is how far round the lap
     float lane = floor((p.x + 1.224) / .272) + 9. * floor((p.y + .9) / .2), d = fract(uTime * (.07 + .03 * H(lane)) + H(lane + 3.) - c.a);
-    if (d < .05) { float f = 1. - d / .05; col = mix(col, vec3(.80, .05, .10), smoothstep(0., .3, f)); s = 1. + 1.7 * f; p.z += .01 * f; } }
+    if (d < .05) { float f = 1. - d / .05; col = mix(col, vec3(1., .25, .22), smoothstep(0., .3, f)); s = 1. + 1.9 * f; p.z += .01 * f; } }
   else if (id == 8) { // rocket: extra 1 body, 2 flame, 3 ship, 4 sea, 10 and up the planned paths
     if (e < 2.5) {
       vec3 up = uUp.xyz, x = normalize(vec3(up.y, -up.x, 0.)), z = cross(x, up); float f = 0.;
