@@ -235,9 +235,9 @@ def gold():
 ITEMS = ['iris', 'opto', 'rocket', 'flood', 'cave', 'car', 'race', 'kart', 'globe', 'ftc', 'gold']   # same order as site/projects.js
 ACC = ['#7FD6B4', '#FF7A45', '#5FD3DC', '#4FA3FF', '#B79BFF', '#FF4A62', '#A48BFF', '#FFD034', '#F5C35A', '#FF9142', '#4FD08A']
 def name():
-    """The opening: the name, plus a small copy of every project. extra: 0 the name, 1 to 11 the project."""
+    """The opening: a small copy of every project. extra: 1 to 11, the project."""
     tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14))
-    P, C, E = [], [], []; per = 2500
+    P, C, E = [], [], []; per = N//len(ITEMS)+1
     for k, n in enumerate(ITEMS):
         b = np.fromfile(OUT+n+'.bin', dtype=[('p', '<i2', 3), ('c', 'u1', 3), ('e', 'u1')]); e = b['e']; q = dict(iris=e >= 0, rocket=e == 1, globe=e != 255, ftc=(e > 0) & (e < 4), race=(e == 0) & (b['p'][:, 1] < 80), car=e < 250, gold=e == 0).get(n, e >= 0); p, c = b['p'][q]/16384., b['c'][q].astype(float)
         if n == 'kart': q = (np.abs(p[:, 0]+.272*1) < .13) & (np.abs(p[:, 1]-0) < .095); p, c = p[q], c[q]
@@ -248,13 +248,9 @@ def name():
         # dark dots would vanish on the dark page, so they take the project's own colour
         l = (c@[.3, .59, .11]/255)[:, None]; w = np.clip((l-.12)/.3, 0, 1); c = c*w+hx(ACC[k])*(.55+.45*rg.random((len(c), 1)))*(1-w)
         m = 700 if n == 'kart' else per; i = rg.integers(0, len(p), per) if len(p) < per else rg.permutation(len(p))[:per]; P.append(np.clip(p[i], -1.6, 1.6)); C.append(c[i]); E.append(np.full(per, k+1))
-    f = ImageFont.truetype(T+'/fnt/Archivo.ttf', 400); f.set_variation_by_axes([850 if 'eight' in str(a['name']) else 112 for a in f.get_variation_axes()])
-    for out, lines in (('name', [('Aditya Tandon', 20)]), ('name2', [('Aditya', 20), ('Tandon', 390)])):
-        im = Image.new('L', (3600, 900)); d = ImageDraw.Draw(im); [d.text((40, y), t, 255, f) for t, y in lines]; ys, xs = np.nonzero(np.array(im) > 128); n = N-per*len(ITEMS); k = rg.integers(0, len(xs), n); w = np.ptp(xs); p = np.stack([(xs[k]+rg.random(n)-xs.min()-w/2)/w*2, -(ys[k]+rg.random(n)-(ys.min()+ys.max())/2)/w*2, rg.uniform(-.03, .03, n)], 1); print(out, 'half height', np.ptp(p[:, 1])/2)
-        v = np.sin(p[:, 0]*3.1+p[:, 1]*4)+np.sin(p[:, 0]*5.3-p[:, 1]*3+2)+rg.normal(0, .22, n); q = np.clip(((v+2.2)/4.4*7).astype(int), 0, 6); c = np.array([hx(h) for h in ('#FF7A45', '#FFD034', '#F3EFE6', '#4FA3FF', '#FF4A62', '#7FD6B4', '#A48BFF')])[q]
-        pp, cc, ee = np.vstack([p]+P), np.vstack([c]+C), np.concatenate([np.zeros(n)]+E)
-        # sorted by where each dot ends up on the page: the small copies stand in two rows under the name
-        x = pp[:, 0].copy(); k = ee.astype(int); m = k > 0; x[m] = ((k[m]-1) % 6-2.5)/2.5*.85+pp[m, 0]*.15; o = np.argsort(x+rg.normal(0, .05, N)); b = np.zeros(N, dtype=[('p', '<i2', 3), ('c', 'u1', 3), ('e', 'u1')]); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; b.tofile(OUT+out+'.bin')
+    pp, cc, ee = (np.concatenate(a)[:N] for a in (P, C, E))
+    # sorted by where each dot ends up on the page: the copies stand in two rows
+    k = ee.astype(int); o = np.argsort(((k-1) % 6-2.5)/2.5*.85+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, dtype=[('p', '<i2', 3), ('c', 'u1', 3), ('e', 'u1')]); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; b.tofile(OUT+'name.bin')
 
 for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, name):
     if not only or f.__name__ in only: f()

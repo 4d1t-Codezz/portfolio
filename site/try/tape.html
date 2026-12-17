@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw a line for the tape-following car</title>
+<meta name="description" content="Draw a yellow line and a small self-driving car follows it, seeing only what its camera sees.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%23C4122B'><circle cx='16' cy='5' r='3.4'/><circle cx='11.5' cy='15' r='3.4'/><circle cx='20.5' cy='15' r='3.4'/><circle cx='7' cy='26' r='3.4'/><circle cx='25' cy='26' r='3.4'/></g></svg>">
+<link rel="stylesheet" href="try.css">
+<style>
+:root { --bg: #23262B; --fg: #F2F0EA; }
+.play { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 24vw, 340px); gap: 18px 28px; min-height: 0; }
+#floor { width: 100%; height: 100%; min-height: 320px; display: block; border-radius: 6px; background: #8E9196; touch-action: none; cursor: crosshair; }
+.seen { display: flex; flex-direction: column; gap: 12px; } #cam { width: 100%; aspect-ratio: 2; display: block; border-radius: 6px; background: #000; }
+h2 { font-size: 17px; font-weight: 700; } #state { font-size: 20px; font-weight: 650; min-height: 1.45em; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) { body { gap: 12px; } .play { grid-template-columns: 1fr; } #floor { height: 46svh; min-height: 260px; } .seen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-items: start; } .seen > div:first-child { grid-row: span 2; } #state { font-size: 17px; } .row button { padding: 11px 14px; } .about { font-size: 16px; } }
+</style>
+</head>
+<body>
+<nav class="top"><a href="../#all">Back to Aditya’s projects</a></nav>
+<div>
+  <h1>Draw a line for the car</h1>
+  <p class="about">Draw on the floor to lay yellow tape. The car steers by what its camera sees, so sharp corners can lose it.</p>
+</div>
+<div class="play">
+  <canvas id="floor" aria-label="The floor, with a loop of yellow tape and a small car following it"></canvas>
+  <div class="seen">
+    <div><h2>What the camera sees</h2><canvas id="cam" width="164" height="82" aria-hidden="true"></canvas></div>
+    <p id="state" role="status"></p>
+    <div class="row"><button class="main" id="reset">Start over</button><button id="again">Put the car back</button></div>
+  </div>
+</div>
+<p class="note">This is a small simulation made for this page. It steers with the same method and settings as the code on the group’s real QCar2: find the yellow, split the view into bands, weigh the nearest band most, and slow down when a bend is coming. The floor, the car and its speed are simplified.</p>
+<script type="module" src="tape.js"></script>
+</body>
+</html>

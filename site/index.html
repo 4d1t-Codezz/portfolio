@@ -20,25 +20,29 @@
 </head>
 <body>
 <a class="skip" href="#all">Skip to the project list</a>
-<canvas id="dots" aria-hidden="true"></canvas>
 <header>
   <a class="me" href="#top">Aditya Tandon</a>
   <nav aria-label="Main"><a href="#experience">Experience</a><a class="wide" href="#every">All projects</a><a id="gh">GitHub</a></nav>
 </header>
 <main id="top">
-  <section class="hero" data-shape="name">
-    <h1><span>Aditya</span> <span>Tandon</span></h1>
-    <nav class="minis" aria-label="Projects at a glance"></nav>
-    <div class="intro">
-      <p>I’m a student in Houston who builds simulators, robots and assistive devices. Everything here is made of 48,000 dots. Drag them around, or scroll to see each project.</p>
-      <ul>
-        <li><b>3rd in robotics</b> at the Houston and Texas science fairs, 2026</li>
-        <li><b>FIRST Championship</b> with AwtyBots, FRC Team 5829</li>
-        <li><b>Chief Technical Director</b> of The CitizenX</li>
-      </ul>
-    </div>
-  </section>
-  <div id="stages"></div>
+  <div id="deck">
+    <div id="view"><canvas id="dots" aria-hidden="true"></canvas></div>
+    <section class="hero" data-shape="name">
+      <div class="who">
+        <div>
+          <h1>Aditya Tandon</h1>
+          <p>I’m a student in Houston who builds simulators, robots and assistive devices. The pictures here are made of 48,000 dots. Drag them around, or scroll to see each project.</p>
+        </div>
+        <ul>
+          <li><b>3rd in robotics</b> at the Houston and Texas science fairs, 2026</li>
+          <li><b>FIRST Championship</b> with AwtyBots, FRC Team 5829</li>
+          <li><b>Chief Technical Director</b> of The CitizenX</li>
+        </ul>
+      </div>
+      <nav class="minis" aria-label="Projects at a glance"></nav>
+    </section>
+    <div id="stages"></div>
+  </div>
   <section id="all" class="all" data-shape="index">
     <div class="list">
       <h2 id="experience">Experience</h2>
@@ -54,6 +58,6 @@
   </section>
 </main>
 <nav id="strip" aria-label="Projects"></nav>
-<dialog id="box" aria-label="Picture"><img alt=""><div><p></p><button data-go="-1">Previous</button><button data-go="1">Next</button><button data-go="0">Close</button></div></dialog>
+<dialog id="box" aria-label="Viewer"><img alt=""><video controls loop muted playsinline preload="none" hidden></video><div><p></p><button data-go="-1">Previous</button><button data-go="1">Next</button><button data-go="0">Close</button></div></dialog>
 </body>
 </html>

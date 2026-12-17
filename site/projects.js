@@ -3,6 +3,7 @@
 // dots: says what the dots are. touch: the same for phones, where there is no cursor.
 // awards: results, shown large. role: what Aditya did. how: the short "how it works" list. short: the name in the bottom bar.
 // The order of the projects with a shape must match ITEMS in tools/bake.py, which draws the small copies on the opening screen.
+// links: [text, address]. An .mp4 opens in the viewer, with a caption as the third value. Every project should have at least one.
 // hide: true removes a project from the whole site.
 const GH = 'https://github.com/4d1t-Codezz/', WEB = 'https://4d1t-codezz.github.io/';
 export const projects = [
@@ -10,7 +11,7 @@ export const projects = [
     line: 'A speech device you use with your eyes',
     text: 'For people with aphasia, who know what they want to say but can’t get the words out. IRIS listens to the conversation and suggests short replies. You look at the one you mean, and it says it out loud. It runs on a laptop and an ordinary webcam.',
     dots: 'An iris. Move your cursor and it looks at you.', touch: 'An iris, looking around.', how: ['A microphone picks up what the other person says, and the device offers replies that fit.', 'A webcam follows your eyes. Hold your gaze on a reply to choose it.', 'It remembers what matters to you, so its suggestions should fit you better over time. That is the question I’m testing.'],
-    facts: ['Python', 'Webcam eye tracking', 'Science fair 2026–27, in progress'], links: [], pics: [] },
+    facts: ['Python', 'Webcam eye tracking', 'Science fair 2026–27, in progress'], links: [['Try the idea', 'try/iris.html']], pics: [] },
   { id: 'opto-haptic', shape: 'opto', name: 'Opto-Haptic AI', short: 'Opto-Haptic', year: '2026', type: 'Research', bg: '#E2592B', fg: '#1E0B03',
     line: 'A headset that lets blind people feel what’s ahead',
     text: 'A depth camera finds the objects in front of you, and 24 small motors on your forehead buzz to show where each one is, how far away and what it is. Your ears stay free. Built with Stephen Liu and Siddhant Tandon.',
@@ -34,7 +35,7 @@ export const projects = [
     line: 'Six drones map a cave none of them has seen',
     text: 'No map, no light, and radio that rock can block. Each drone only knows what its own laser has hit and what a teammate in range has told it. They split up the cave, look for people, and get home before the battery runs out.',
     dots: 'Laser hits from one simulated run, in the order they were found. One color per drone.', how: ['Each drone fires about 72,000 laser beams a second and builds its own map from the hits.', 'Drones in radio range bid on where to go next, so they spread out with nobody in charge.', 'Tests check that no drone ever reads the real cave. Fill the unseen parts with rock and the flight comes out identical.'],
-    facts: ['Simulated lidar', 'Frontier exploration', 'In progress'], links: [], pics: ['The whole cave, partly mapped', 'Riding along with one drone'] },
+    facts: ['Simulated lidar', 'Frontier exploration', 'In progress'], links: [['Watch a mission', 'video/cave-swarm.mp4', 'One real run of the simulation, sped up. Six drones map a cave none of them has seen and look for five missing people.']], pics: ['The whole cave, partly mapped', 'Riding along with one drone'] },
   { id: 'lights-out', shape: 'car', name: 'Lights Out', year: '2026', type: 'Simulators', bg: '#C4122B', fg: '#FFFFFF',
     line: 'A Formula 1 sim that runs in your browser',
     text: 'The 2026 cars on Yas Marina, Austin, Monza and Spa. Qualify, race up to 21 AI drivers, pit for tyres, or send friends a link and race them. Push too hard and it spins.',
@@ -55,10 +56,10 @@ export const projects = [
     links: [['Play it', WEB + 'full-send-karting/'], ['Code', GH + 'full-send-karting']], pics: ['A race', 'The garage', 'The track editor'] },
   { id: 'citizenx', shape: 'globe', name: 'The CitizenX', short: 'CitizenX', year: '2026', type: 'Websites', bg: '#14264A', fg: '#F5F2EA',
     line: 'World affairs, explained by students for students',
-    text: 'A student publication that grew out of a club at Awty International School. It has articles from six regions, a tracker of the people killed and displaced in current wars, podcasts, and six games about how the world works.',
+    text: 'A student publication that grew out of a club at Awty International School. It has articles from six regions, a tracker of the people killed and displaced in current wars, podcasts, and games about how the world works.',
     dots: 'Every gold pin is a story on the site, where it happened.', role: 'Chief Technical Director. I built the site and run everything technical', how: ['The home page is a globe. Wherever your cursor lands, there’s a story.', 'The games include a spy-cable word puzzle, a Silk Road quiz and a cargo run through the Strait of Malacca. All their art is drawn in code.', 'Every number in the conflict tracker shows who counted it and when.'],
-    facts: ['WordPress', 'Custom theme', 'Six browser games'],
-    links: [['Read it', 'https://thecitizenx.org/']], pics: ['The story globe', 'The games', 'The conflict tracker'] },
+    facts: ['WordPress', 'Custom theme', 'Browser games'],
+    links: [['Read it', 'https://thecitizenx.org/'], ['Play the games', 'https://thecitizenx.org/games/']], pics: ['The story globe', 'The games', 'The conflict tracker'] },
   { id: 'ftc', shape: 'ftc', name: 'FTC robotics', short: 'FTC', year: '2024–25', type: 'Robotics', bg: '#E8661A', fg: '#200D02',
     line: 'FIRST Tech Challenge, Into the Deep season',
     text: 'A small team, an 18-inch robot and a 12-foot field. The job was to pick up colored blocks and lift them into baskets, first with the robot driving itself, then with a driver.',
@@ -72,9 +73,9 @@ export const projects = [
     awards: [['FIRST Championship', 'Archimedes Division, 2026'], ['Finalist', 'McAllen district event, plus the Team Sustainability Award'], ['3rd place', 'Space City district event, plus the Industrial Design Award'], ['Creativity Award', 'Texas district championships']], role: 'Programming, building, CAD, and strategy and scouting. I also redesigned the team website',
     how: ['The robot aims at the hub by itself, and leads the shot when it’s moving.', 'In April I worked on its autonomous routines and on varying the shooter’s speed.', 'It logs every match, so we can see afterward exactly what it did.'],
     facts: ['Java', 'Swerve drive', 'Auto-aim'],
-    links: [['Robot code', 'https://github.com/awtybots/2026Rebuilt'], ['Website code', GH + 'awtybots-site']], pics: ['Goldfire'] },
+    links: [['Robot code', 'https://github.com/awtybots/2026Rebuilt'], ['Team website', WEB + 'awtybots-site/'], ['Website code', GH + 'awtybots-site']], pics: ['Goldfire'] },
   { id: 'typofix', name: 'Typofix', year: '2026', type: 'Tools', line: 'Fixes typos as you type, in every app on Mac and Windows', links: [['Code', GH + 'typofix']] },
-  { id: 'tape', name: 'Tape-following car', year: '2026', type: 'Robotics', line: 'A self-driving QCar2 that follows yellow tape with its camera. Group project', links: [] },
+  { id: 'tape', name: 'Tape-following car', year: '2026', type: 'Robotics', line: 'A self-driving QCar2 that follows yellow tape with its camera. Group project', links: [['Try it', 'try/tape.html']] },
   { id: 'tree', name: 'Houston TREE Initiative', year: '2026', type: 'Websites', line: 'Website for a youth-led tree-equity nonprofit', links: [['Visit', WEB + 'tree-initiative/'], ['Code', GH + 'tree-initiative']] },
 ].filter(p => !p.hide);
 // The list near the end of the page.

@@ -8,9 +8,8 @@ out vec3 vC;
 float H(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 vec3 pose(int id, vec3 q, vec4 c, mat4 M, out vec3 col, out float s) {
   vec3 p = q / 16384.; col = c.rgb; s = 1.; float e = c.a * 255., k = float(gl_VertexID);
-  if (id == 0) { // the opening: the name, and a small turning copy of each project (extra is its number)
-    if (e < .5) { p.z += .03 * sin(uTime * 1.3 + p.x * 5. + p.y * 3.); p.y += .006 * sin(uTime * 1.1 + p.x * 4.); vec4 m = uMini[11]; p = vec3(m.xy, 0.) + p * m.z; s = m.w; }
-    else { vec4 m = uMini[int(e + .5) - 1]; float a = e > 8.5 && e < 9.5 ? uTime * .45 : sin(uTime * .55 + e * 1.7) * .55; a += (m.w - 1.) * 1.2; float ca = cos(a), sa = sin(a); p = vec3(p.x * ca + p.z * sa, p.y + .05 * sin(uTime * .9 + e * 2.1), p.z * ca - p.x * sa); p = vec3(m.xy, 0.) + p * m.z * m.w; s = .8; }
+  if (id == 0) { // the opening: a small turning copy of each project (extra is its number)
+    vec4 m = uMini[int(e + .5) - 1]; float a = e > 8.5 && e < 9.5 ? uTime * .45 : sin(uTime * .55 + e * 1.7) * .55; a += (m.w - 1.) * 1.2; float ca = cos(a), sa = sin(a); p = vec3(p.x * ca + p.z * sa, p.y + .05 * sin(uTime * .9 + e * 2.1), p.z * ca - p.x * sa); p = vec3(m.xy, 0.) + p * m.z * m.w;
     col = min(col * 1.2, 1.); }
   else if (id == 1) { // eye: extra < 250 is the iris, the rest are the lids
     float open = 1. - uBlink, u = min(abs(p.x) / 1.22, 1.);
