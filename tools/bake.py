@@ -381,12 +381,38 @@ def city():
             for i in range(7): add(box((-19+i*5.6, .5, 8), (-16.4+i*5.6, 3, 13.5), 260)+o, hx('#E9ECF2' if i % 3 else '#F2A23C'), 255)
     p = np.vstack(P)*K; c = np.vstack(C); e = np.concatenate(E); print('dots', len(p), 'height', p[:, 1].max()); p[:, 1] -= .3; save('city', p, c, e, 32, 30, N=min(len(p), 220000))
 
+def voice():
+    """Voice Guard: two of its own sample clips as sound, time left to right, pitch front to back, loudness up. A real person in front (clip a),
+    an AI-made voice behind (clip b, a system Voice Guard never heard while learning). Silence is cut off first, as Voice Guard does.
+    extra: below 250 is where in the clip that dot is, so the page can play it through; 255 is the floor."""
+    import wave
+    def spec(f):
+        w = wave.open(DEV+'voice-guard/app/static/samples/'+f); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float); sr = w.getframerate()
+        a = np.abs(x); env = np.convolve(a, np.ones(400)/400, 'same'); keep = np.flatnonzero(env > env.max()*10**(-40/20)); x = x[keep[0]:keep[-1]]   # cut silence 40 dB under the peak
+        hop, nw = 160, 512; fr = np.lib.stride_tricks.sliding_window_view(x, nw)[::hop]*np.hanning(nw); S = np.abs(np.fft.rfft(fr, axis=1))**2; hz = np.fft.rfftfreq(nw, 1/sr)
+        L = 10*np.log10(S+1e-9); cf = np.geomspace(90, 7600, 96); db = np.stack([np.interp(cf, hz, r) for r in L]); db = np.stack([np.convolve(r, np.ones(3)/3, 'same') for r in db]); db -= np.percentile(db, 99.7)   # pitch on a log scale, like the ear
+        return np.clip((db+62)/62, 0, 1)   # 0 = 62 dB under the loudest point, 1 = the loudest
+    P, C, E = [], [], []
+    def add(p, c, e): P.append(p); C.append(c); E.append(e)
+    for f, z0, lo_c, hi_c in (('clip_a.wav', .1, '#5B7FC0', '#EAF2FF'), ('clip_b.wav', -.72, '#9A3F7A', '#FFB3DD')):
+        h = spec(f); nt, nf = h.shape; Z = .58; X = 1.32
+        def at(t, f_):   # loudness between grid points
+            ti, fi = np.clip(t*(nt-1), 0, nt-1.001), np.clip(f_*(nf-1), 0, nf-1.001); i, j = ti.astype(int), fi.astype(int); a, b = ti-i, fi-j
+            return (h[i, j]*(1-a)*(1-b)+h[i+1, j]*a*(1-b)+h[i, j+1]*(1-a)*b+h[i+1, j+1]*a*b)
+        # one line along time for every 3rd pitch band, dots packed where it is loud, and a thin haze over the surface between the lines
+        fs = np.arange(1, nf, 3)/(nf-1); m = 110000; on = rg.random(m) < .85; t = rg.random(m); f_ = np.where(on, rg.choice(fs, m), rg.random(m)); y = at(t, f_); q = rg.random(m) < np.where(on, .3+.7*y, .25*y); t, f_, y, on = t[q], f_[q], y[q], on[q]
+        y = y**1.5*.46; p = np.stack([(t*2-1)*X, y, z0+f_*Z], 1); g = np.clip(y/.38, 0, 1)[:, None]**.8; c = hx(lo_c)*(1-g)+hx(hi_c)*g; k = (np.where(on, .4, .2)+.6*np.clip(y/.06, 0, 1))[:, None]; c = c*k+hx(BG)*(1-k)
+        add(p+rg.normal(0, .0025, (len(p), 3)), c, 3+t*236)
+        # a faint floor under each clip
+        n = 6000; add(np.stack([rg.uniform(-X, X, n), np.zeros(n), z0+rg.random(n)*Z], 1), np.tile(hx('#2C3550'), (n, 1))*(.8+.4*rg.random((n, 1))), np.full(n, 255.))
+    p = np.vstack(P); p[:, 1] -= .12; e = np.concatenate(E); print('dots', len(p)); save('voice', p, np.vstack(C), e, 0, 34, N=min(len(p), 120000))
+
 # every project with a dot picture, numbered like the ids in site/app.js, and its colour
-ACC = dict(iris='#7FD6B4', opto='#FF7A45', flood='#4FA3FF', cave='#B79BFF', car='#FF4A62', race='#A48BFF', kart='#FFD034', rocket='#5FD3DC', globe='#F5C35A', ftc='#FF9142', gold='#4FD08A', show='#DCE6FF', city='#7086BD'); ITEMS = list(ACC)
-PAGE = ['iris', 'opto', 'rocket', 'city', 'flood', 'cave', 'car', 'race', 'kart', 'show', 'globe', 'ftc', 'gold']   # the order in site/projects.js
+ACC = dict(iris='#7FD6B4', opto='#FF7A45', flood='#4FA3FF', cave='#B79BFF', car='#FF4A62', race='#A48BFF', kart='#FFD034', rocket='#5FD3DC', globe='#F5C35A', ftc='#FF9142', gold='#4FD08A', show='#DCE6FF', city='#7086BD', voice='#F28CC8'); ITEMS = list(ACC)
+PAGE = ['iris', 'opto', 'voice', 'rocket', 'city', 'flood', 'cave', 'car', 'race', 'kart', 'show', 'globe', 'ftc', 'gold']   # the order in site/projects.js
 def name():
-    """The opening: a small copy of every project. extra: 1 to 13, the number of the project."""
-    N = 200000; tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14), show=(0, 14), city=(34, 22))
+    """The opening: a small copy of every project. extra: 1 to 14, the number of the project."""
+    N = 200000; tilt = dict(opto=(0, 12), rocket=(10, 4), flood=(-14, 42), cave=(20, 38), car=(0, 14), race=(12, 46), globe=(0, 15), ftc=(0, 10), gold=(-150, 14), show=(0, 14), city=(34, 22), voice=(-18, 34))
     P, C, E = [], [], []; per = N//len(ITEMS)+1
     for k, n in enumerate(ITEMS):
         b = read(n); e = b['e']; q = dict(iris=e >= 0, rocket=e == 1, globe=e != 255, ftc=(e > 0) & (e < 4), race=e == 0, car=e < 250, gold=e == 0, city=e >= 0, show=(e == 1) | (e == 3) | (e == 2) & (b['p'][:, 2] < 0)).get(n, e >= 0); p, c = b['p'][q]/16384., b['c'][q].astype(float)
@@ -394,14 +420,15 @@ def name():
         if n == 'gold': q = (np.abs(p[:, 0]) < 1.01) & (np.abs(p[:, 2]) < 1.01); p, c = p[q], c[q]
         if n == 'city': q = (p[:, 0] > -.82) & (p[:, 0] < .28) & (np.abs(p[:, 2]) < .83) & ((e < 250) | (rg.random(len(p)) < .5)); p, c = p[q], c[q]   # the middle blocks, or the towers are too small to make out
         if n == 'race': q = c.sum(1) > 660; p, c = p[q], c[q]
+        if n == 'voice': q = (np.abs(p[:, 0]+.1) < .62) & (e < 250); p, c = p[q], c[q]   # the middle of the clips, or the copy is a thin strip
         if n == 'iris': q = (np.abs(p[:, 1]) < .78*(1-np.minimum(np.abs(p[:, 0])/1.22, 1)**2.2)+.12); p, c = p[q], c[q]
         yw, pt = tilt.get(n, (0, 0)); y, r = np.radians(yw), np.radians(pt); x, v = rot(p, yw, pt); z = p[:, 1]*np.sin(r)+(-p[:, 0]*np.sin(y)+p[:, 2]*np.cos(y))*np.cos(r); p = np.stack([x, v, z], 1); lo, hi = np.percentile(p, .3, 0), np.percentile(p, 99.7, 0); p = (p-(lo+hi)/2)/max((hi-lo)[0]/2, (hi-lo)[1]/1.5)
         # dark dots would vanish on the dark page, so they take the project's own colour
         l = (c@[.3, .59, .11]/255)[:, None]; w = np.clip((l-.12)/.3, 0, 1); c = c*w+hx(ACC[n])*(.55+.45*rg.random((len(c), 1)))*(1-w)
         i = rg.integers(0, len(p), per) if len(p) < per else rg.permutation(len(p))[:per]; P.append(np.clip(p[i], -1.6, 1.6)); C.append(c[i]); E.append(np.full(per, k+1))
     pp, cc, ee = (np.concatenate(a)[:N] for a in (P, C, E))
-    # sorted by where each dot ends up on the page: the copies stand in two rows
-    k = np.array([0]+[PAGE.index(n) for n in ITEMS])[ee.astype(int)]; o = np.argsort((k % 7-3)/3*.87+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, DOT); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; write('name', b)
+    # sorted by where each dot ends up on the page: the copies stand in two rows of eight
+    k = np.array([0]+[PAGE.index(n) for n in ITEMS])[ee.astype(int)]; o = np.argsort((k % 8-3.5)/3.5*.87+pp[:, 0]*.15+rg.normal(0, .05, N)); b = np.zeros(N, DOT); b['p'] = np.clip(pp[o]*16384, -32767, 32767); b['c'] = np.clip(cc[o], 0, 255); b['e'] = ee[o]; write('name', b)
 
-for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, show, city, name):
+for f in (iris, opto, flood, cave, car, race, kart, rocket, globe, ftc, gold, show, city, voice, name):
     if not only or f.__name__ in only: f()

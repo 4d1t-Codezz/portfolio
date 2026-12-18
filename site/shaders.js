@@ -54,6 +54,8 @@ vec3 pose(int id, vec3 q, vec4 c, mat4 M, out vec3 col, out float s) {
     else if (e > 1.5 && e < 2.5) { float a = atan(p.z, p.x), w = .5 + .5 * sin(a * 3. - uTime * .9); col = mix(uBg, col, .45 + .75 * w); s = .8; }
     else if (e > 9.) { float w = fract(e * .137 + uTime * .11); s = 1.25 * (.35 + .65 * smoothstep(0., .12, w) * smoothstep(1., .8, w)); }
   }
+  else if (id == 14) { if (e < 250.) { // the voices: extra is where in the clip the dot is. Not yet played is dim, the moment playing is bright
+    float w = uCyc * 255. - e; if (w < 0.) { col = mix(uBg, col, .4); s = .8; } else { float f = exp(-w * .22); col = mix(col, vec3(1.), f * .75); s = 1. + f; } } }
   else if (id == 13) { if (e < 250.) { // the city: extra is when a floor went up (orange while it is new) or when a window was lit
     float w = uCyc * 255. - e; if (w < 0.) s = 0.; else if (col.r > .8) { float f = exp(-w * .3); col = mix(col, vec3(1.), f); s = 1.12 + f * .9; } else { float f = exp(-w * .16); col = mix(col, vec3(1., .52, .14), f); s = 1. + f * .35; } } }
   return p;

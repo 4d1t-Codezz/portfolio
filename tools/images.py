@@ -6,6 +6,7 @@ S = sys.argv[1]; only = sys.argv[2:]; D = 'C:/Users/adity/Developer/'; K = 'C:/U
 J = {'opto-1': S+'/opto-haptic-ai/img/hero.jpg', 'opto-2': S+'/opto-haptic-ai/img/three-quarter.jpg', 'opto-3': S+'/opto-haptic-ai/img/prototypes.jpg',
  'flood-1': D+'harvey-flood/docs/loop.jpg', 'flood-2': D+'harvey-flood/docs/sandbox.jpg', 'flood-3': D+'harvey-flood/docs/how.jpg',
  'cave-1': S+'/cave-overview.png', 'cave-2': D+'cave-swarm/docs/ride.jpg', 'cave-3': D+'cave-swarm/docs/compare.jpg',
+ 'voice-1': D+'voice-guard/docs/app-result.png', 'voice-2': D+'voice-guard/docs/eer.png', 'voice-3': D+'voice-guard/docs/phone.png',
  'city-1': D+'night-shift/docs/lights.jpg', 'city-2': D+'night-shift/docs/work.jpg',
  'car-1': D+'lights-out/docs/img/spa.jpg', 'car-2': D+'lights-out/docs/img/race.jpg', 'car-3': D+'lights-out/docs/img/pit.jpg',
  'race-1': D+'race-replay-3d-web/docs/turn5-night.jpg', 'race-2': D+'race-replay-3d-web/docs/onboard.jpg', 'race-3': D+'race-replay-3d-web/docs/grid.jpg',

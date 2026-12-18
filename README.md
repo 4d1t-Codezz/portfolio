@@ -2,13 +2,13 @@
 
 **[See it live](https://4d1t-codezz.github.io/portfolio/)**
 
-![The opening screen: a name and thirteen small projects made of dots](docs/top.jpg)
+![The opening screen: a name and fourteen small projects made of dots](docs/top.jpg)
 
 One cloud of dots, 120,000 to 240,000 of them, that rearranges into each project, drawn from that project's own data. One turn of the mouse wheel or one swipe moves one full page. Drag a picture to turn it. Plain HTML, CSS and JS in `site/`, no build step. Every push to `main` updates the live page.
 
-| Hoverslam | Night Shift | One Night | AwtyBots |
+| Voice Guard | Hoverslam | Night Shift | AwtyBots |
 |---|---|---|---|
-| ![A rocket landing on a ship](docs/hoverslam.jpg) | ![A city at night, one building per file](docs/night-shift.jpg) | ![A stadium show on top of a globe](docs/one-night.jpg) | ![Goldfire, a 2026 robot](docs/awtybots.jpg) |
+| ![Two voice clips drawn as sound, a real one in front of an AI one](docs/voice-guard.jpg) | ![A rocket landing on a ship](docs/hoverslam.jpg) | ![A city at night, one building per file](docs/night-shift.jpg) | ![Goldfire, a 2026 robot](docs/awtybots.jpg) |
 
 - **Change text, links or order:** `site/projects.js`. `hide: true` takes a project off the site.
 - **Colors and titles:** each project has a `color` and its own title typeface, `site/fonts/t-<id>.woff2`, which holds only the letters in that title. Rename a project and you need a new one, or delete it to fall back to the main font.

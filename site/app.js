@@ -13,7 +13,7 @@ ${p.role ? `<p class="role"><b>My part:</b> ${p.role}.</p>` : ''}<ul class="fact
 <div class="more"><div class="pics">${p.pics.map((c, i) => `<button data-pic="${p.shape}-${i + 1}" aria-label="Enlarge: ${c}"><img src="img/${p.shape}-${i + 1}-s.webp" alt="${c}" width="360" height="240" loading="lazy"></button>`).join('')}</div><p class="dotnote">${matchMedia('(hover: none)').matches && p.touch || p.dots}</p><ul class="how">${(p.how || []).map(h => `<li>${h}</li>`).join('')}</ul></div></section>`).join('');
 document.head.append(Object.assign(document.createElement('style'), { textContent: big.map(p => `@font-face{font-family:'t-${p.id}';src:url(fonts/t-${p.id}.woff2) format('woff2');font-display:swap}`).join('') }));
 $('#strip').innerHTML = big.map(p => `<a href="#${p.id}" style="--c:${p.color}">${p.short || p.name}</a>`).join('');
-$('.minis').innerHTML = big.map(p => `<a href="#${p.id}" draggable="false"><span>${p.short || p.name}${tag(p)}</span></a>`).join('') + `<a class="rest" href="#every">And ${projects.length - big.length} more</a>`.repeat(big.length < 14); // fourteen fill the grid
+$('.minis').innerHTML = big.map(p => `<a href="#${p.id}" draggable="false"><span>${p.short || p.name}${tag(p)}</span></a>`).join('') + `<a class="rest" href="#every">And ${projects.length - big.length} more</a>`.repeat(big.length < 15); // the grid has sixteen places, and this link takes two
 $('#exp').innerHTML = experience.map(([y, n, t, u]) => `<li><time>${y}</time><div><b><a href="${u}">${n}</a></b><span>${t}</span></div></li>`).join('');
 $('#rows').innerHTML = projects.map(p => `<li data-type="${p.type}" data-shape="${p.shape || ''}"><time>${p.year}</time><div><b>${p.shape ? `<a href="#${p.id}">${p.name}</a>` : p.name}${tag(p)}</b><span>${p.line}</span></div><div class="go">${links(p)}</div></li>`).join('');
 $('.filters').innerHTML = ['All', ...new Set(projects.map(p => p.type))].map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join('');
@@ -93,7 +93,8 @@ const S = {
   rocket: { id: 8, yaw: 26, pitch: 11, hw: 1.32, hh: 1.5, sway: 9, dot: .95 }, globe: { id: 9, yaw: 0, pitch: 16, hw: 1.36, hh: 1.12, sway: 6, dot: 1 },
   ftc: { id: 10, yaw: -52, pitch: 34, hw: 1.72, hh: 1.1, sway: 6, dot: 1 }, gold: { id: 11, yaw: -128, pitch: 17, hw: 1.72, hh: 1.16, sway: 12, dot: 1.12 },
   show: { id: 12, yaw: 0, pitch: 12, hw: 1.62, hh: 1.02, sway: 7, dot: 1 },
-  city: { id: 13, yaw: 32, pitch: 28, hw: 1.4, hh: .9, sway: 10, dot: 1 } };
+  city: { id: 13, yaw: 32, pitch: 28, hw: 1.4, hh: .9, sway: 10, dot: 1 },
+  voice: { id: 14, yaw: 0, pitch: 30, hw: 1.42, hh: .62, sway: 9, dot: 1 } };
 const BG = [1, 3, 5].map(i => parseInt('#141A2B'.slice(i, i + 2), 16) / 255); // the same as --bg in style.css
 // Dots per picture differ (120,000 to 240,000), so each gets a dot size that fills the same area.
 const dense = sh => Math.sqrt((small() ? 24000 : 48000) / Math.min(buf[sh]?.n || 120000, NMAX / skip)) * 1.22;
@@ -113,7 +114,7 @@ const minis = (li, W, H, dt) => { // li: 0 on the opening screen, 1 in the proje
   const cw = cv.clientWidth, ch = cv.clientHeight, n = big.length, set = (i, x, y, z, w) => mini.set([(x / cw * 2 - 1) * W / H, 1 - y / ch * 2, z / ch * 2, w], num[i] * 4);
   for (let i = 0; i < n; i++) {
     grow[i] += ((over === i ? 1.16 : 1) - grow[i]) * (1 - Math.exp(-dt * 9)); const [x, y, w, h] = spots[i];
-    if (small()) set(i, x, y - 9, Math.min(w * .44, (h - 20) * .62), grow[i]); else { const L = (a, b) => a + (b - a) * li; set(i, L(x, cw * (.715 + (i % 5 < 3 ? i % 5 : i % 5 - 2.5) * .1)), L(y - (paged ? 0 : scrollY) - 13, ch * (.2 + ((i / 5 | 0) * 2 + (i % 5 > 2)) * .155)), L(Math.min(w * .4, (h - 30) * .62), Math.min(cw * .04, ch * .078)), L(grow[i], 1)); }
+    if (small()) set(i, x, y - 9, Math.min(w * .44, (h - 20) * .62), grow[i]); else { const L = (a, b) => a + (b - a) * li; set(i, L(x, cw * (.715 + (i % 5 < 3 ? i % 5 : i % 5 - 2.5) * .1)), L(y - (paged ? 0 : scrollY) - 13, ch * (.17 + ((i / 5 | 0) * 2 + (i % 5 > 2)) * .135)), L(Math.min(w * .4, (h - 30) * .62), Math.min(cw * .038, ch * .07)), L(grow[i], 1)); }
   }
 };
 

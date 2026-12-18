@@ -11,6 +11,7 @@ Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unb
 Copyright (c) 2011 by Tyler Finck. All rights reserved.
 Copyright (c) 2012, Pablo Impallari (www.impallari.com|impallari@gmail.com) and Rodrigo Fuenzalida (www.rfuenzalida.com), with Reserved Font Name Racing Sans.
 Copyright 2024-2024 The Doto Project Authors (https://github.com/oliverlalan/Doto)
+Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
 Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
 Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 Copyright (c) 2011 by vernon adams. All rights reserved.
